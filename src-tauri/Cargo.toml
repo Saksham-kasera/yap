@@ -1,0 +1,25 @@
+[package]
+name = "yap-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "yap"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["native-tls", "http2"] }
+serde.workspace = true
+serde_json.workspace = true
+tauri = { version = "2.13.1", features = ["tray-icon"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+yap-audio.workspace = true
+yap-core.workspace = true
+yap-storage.workspace = true
+yap-stt-cloud.workspace = true
+yap-stt-local.workspace = true
+yap-win.workspace = true

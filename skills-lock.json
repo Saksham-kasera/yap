@@ -1,0 +1,166 @@
+{
+  "skills": {
+    "architecture": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "042639f0e764d049cdd53c8bedf005085256d978239de7c1fb82e1eb431907a2",
+      "installMode": "copy",
+      "skillPath": "skills/architecture/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "dispatching-parallel-agents": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "d799e464fdfb0edc80b3b7ad7cce03e64ee07fc5db231c988688a81438503659",
+      "installMode": "copy",
+      "skillPath": "skills/dispatching-parallel-agents/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "executing-plans": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "a8d6b5dbf885539b1892eebb2a7d80cc69b923cbc8c8f7c3c4ccaab59a179df9",
+      "installMode": "copy",
+      "skillPath": "skills/executing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "github-actions-templates": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "4cfaaba2a265ae01444e6d0b4f629ef6ce190c6ca336c83c99b8a9afec70f702",
+      "installMode": "copy",
+      "skillPath": "plugins/cicd-automation/skills/github-actions-templates/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "performance-profiling": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "bca6be4257e179d20b673bf11d96d4401d0465cba72d84e9838d544dec68b7ad",
+      "installMode": "copy",
+      "skillPath": "agent-skills/codex/performance-profiling/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
+    "planning-with-files": {
+      "commit": "3cc19dff50082b3e3bb79b92a48393ce1fcb91ce",
+      "computedHash": "326cbec8ff9637d944992aa33069659ac0e435ce409a4bf3fb4f6b94c2ea5661",
+      "installMode": "copy",
+      "skillPath": "skills/planning-with-files/SKILL.md",
+      "source": "OthmanAdi/planning-with-files",
+      "sourceType": "github"
+    },
+    "privacy-by-design": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "032880508fd0b3b74f9a06962aa0e5af6b7ed67656a628bdc224d842e3c260c3",
+      "installMode": "copy",
+      "skillPath": "skills/privacy-by-design/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "readme": {
+      "commit": "ff621dadd3b03a0494ee6cc1ed6a51972288839f",
+      "computedHash": "01c91b207f45fec4ee33c95d08c1314459c9ea6f22442349a3bfa87b781ad0de",
+      "installMode": "copy",
+      "skillName": "create-readme",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "rust-async-patterns": {
+      "commit": "ec7a90c03fcb6a453bf79e14de611b23d04c1c53",
+      "computedHash": "286b73077a434af5844dd480e5b98026bea5b31fcfafce3c04405a7392331601",
+      "installMode": "copy",
+      "skillPath": "plugins/systems-programming/skills/rust-async-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "rust-pro": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "a2f744caf69af9c520b737c699503773ddd2168f5c53ea6710b4665f8d374d9d",
+      "installMode": "copy",
+      "skillPath": "skills/rust-pro/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "security-auditor": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "42d80460eb771ba1f8fb010f87fe0e9be35ff4a05827c65f98cd220be3ae399b",
+      "installMode": "copy",
+      "skillPath": "skills/security-auditor/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "subagent-driven-development": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "a0ffb1420e28c615ca447f4c8c74f27da5b8668d725d3e27a83dcadcb8d7aa72",
+      "installMode": "copy",
+      "skillPath": "skills/subagent-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "installMode": "copy",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "tauri-development": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "517703486a5db6423c3b2b4451c65321d3fa87e744e753f312d3e6989ce15ff9",
+      "installMode": "copy",
+      "skillPath": "tauri-development/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "test-driven-development": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "2782702b2cf69ace085ed30d067b6f8bfd2d777ad51770fc5bdae9cb5c1b5c04",
+      "installMode": "copy",
+      "skillPath": "skills/test-driven-development/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "ux-flow": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "25788dd040c0b0b80b421367decb58c85560389435d8c89d353eb943537acba2",
+      "installMode": "copy",
+      "skillPath": "skills/ux-flow/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "verification-before-completion": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
+      "installMode": "copy",
+      "skillPath": "skills/verification-before-completion/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "windows-shell-reliability": {
+      "commit": "6196fe5941e0247e507189185904f50312ebd039",
+      "computedHash": "e06c61098339047ac21b270fa3da998877ea14c5c8df28a550b46ea21410e1a8",
+      "installMode": "copy",
+      "skillPath": "skills/windows-shell-reliability/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "writing-plans": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "58676190e2cbcc46fcf09e3046b68bbc9d0ef2d8efad9401ee889005a39384d3",
+      "installMode": "copy",
+      "skillPath": "skills/writing-plans/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

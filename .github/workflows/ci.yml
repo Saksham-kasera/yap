@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (strict warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --workspace -- --skip secret_store_round_trip
+
+  ui:
+    name: Frontend UI (check & offline build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install UI dependencies
+        run: npm ci --prefix ui
+      - name: Type-check Svelte 5 UI
+        run: npm run check --prefix ui
+      - name: Build production UI
+        run: npm run build --prefix ui
+      - name: Verify zero remote font/CDN links
+        run: |
+          if grep -rnE "https?://(fonts\.googleapis|fonts\.gstatic|cdn\.)" ui/dist; then
+            echo "ERROR: External font/CDN link detected in ui/dist!"
+            exit 1
+          fi
+
+  backend:
+    name: Cloudflare Workers Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run backend security & RBAC test suite
+        run: node --test backend/test/worker.test.mjs

@@ -1,0 +1,18 @@
+{
+  "name": "yap-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/worker.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "migrate:local": "wrangler d1 migrations apply yap-prod --local",
+    "migrate:remote": "wrangler d1 migrations apply yap-prod --remote"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "wrangler": "^4.0.0"
+  }
+}

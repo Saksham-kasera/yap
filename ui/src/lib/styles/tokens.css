@@ -1,0 +1,457 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   Local Bundled Fonts — ZERO Remote CDNs
+   EB Garamond (regular 400 / 500) headings + Inter (300/400/500/600) body
+   ===================================================================== */
+
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/eb-garamond-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'EB Garamond';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/eb-garamond-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/inter-latin-300-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+
+/* =====================================================================
+   Design Tokens: Pure White Stage + Borderless Warm Stone Panel
+   EB Garamond 400 Editorial Headings + Inter Body + Forest Pine Accent
+   ===================================================================== */
+
+:root {
+  --font-serif: 'EB Garamond', 'Georgia', 'Cambria', 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-squash: cubic-bezier(0.34, 1.38, 0.54, 1);
+  --ease-snap: cubic-bezier(0.2, 0.85, 0.25, 1);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-panel: 16px;
+  --radius-pill: 9999px;
+}
+
+:root,
+html[data-theme="light"] {
+  --bg-canvas: #FFFFFF;
+  --bg-sidebar: #F7F5F1;
+  --bg-panel: #F7F5F0;
+  --bg-btn-soft: #EAE6DE;
+  --bg-btn-soft-hover: #E1DCD2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #FAF9F6;
+  --bg-subtle: #F3F0EA;
+  --border: rgba(42, 40, 37, 0.08);
+  --border-subtle: rgba(42, 40, 37, 0.06);
+  --row-divider: rgba(42, 40, 37, 0.07);
+  --border-hover: rgba(42, 40, 37, 0.18);
+  --nav-active-bg: #ECE9E1;
+  --nav-active-ink: #1C1B19;
+  --ink: #2A2825;
+  --ink-body: #4A453E;
+  --ink-muted: #6B6458;
+  --accent: #034F46;
+  --accent-hover: #023D36;
+  --accent-ink: #FAF8F4;
+  --accent-soft: #E6F0ED;
+  --accent-soft-ink: #034F46;
+  --success: #16A34A;
+  --success-soft: rgba(22, 163, 74, 0.12);
+  --error: #DC2626;
+  --error-soft: rgba(220, 38, 38, 0.10);
+  --switch-off: #CFC6B7;
+  --switch-thumb: #FFFFFF;
+  --focus-ring: rgba(3, 79, 70, 0.34);
+  --shadow-popover: 0 14px 34px rgba(42, 40, 37, 0.12), 0 2px 6px rgba(42, 40, 37, 0.06);
+  --shimmer-a: #EFECE6;
+  --shimmer-b: #F7F5F0;
+  --pill-active-bg: #FFFFFF;
+  --pill-active-shadow: 0 1px 2px rgba(42, 40, 37, 0.07);
+}
+
+html[data-theme="dark"] {
+  --bg-canvas: #121211;
+  --bg-sidebar: #181715;
+  --bg-panel: #1C1B18;
+  --bg-btn-soft: #282622;
+  --bg-btn-soft-hover: #322F2A;
+  --bg-surface: #22211D;
+  --bg-surface-soft: #1F1E1A;
+  --bg-subtle: #1A1916;
+  --border: rgba(242, 239, 233, 0.08);
+  --border-subtle: rgba(242, 239, 233, 0.06);
+  --row-divider: rgba(242, 239, 233, 0.08);
+  --border-hover: rgba(242, 239, 233, 0.18);
+  --nav-active-bg: rgba(242, 239, 233, 0.09);
+  --nav-active-ink: #F2EFE9;
+  --ink: #F2EFE9;
+  --ink-body: #C9C3B8;
+  --ink-muted: #938C80;
+  --accent: #48A999;
+  --accent-hover: #58BCA9;
+  --accent-ink: #0F1D1A;
+  --accent-soft: rgba(72, 169, 153, 0.14);
+  --accent-soft-ink: #7FD1C2;
+  --success: #30D158;
+  --success-soft: rgba(48, 209, 88, 0.14);
+  --error: #FF453A;
+  --error-soft: rgba(255, 69, 58, 0.14);
+  --switch-off: #3E3B33;
+  --switch-thumb: #F2EFE9;
+  --focus-ring: rgba(72, 169, 153, 0.42);
+  --shadow-popover: 0 18px 40px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shimmer-a: #22211D;
+  --shimmer-b: #2C2A24;
+  --pill-active-bg: #2A2823;
+  --pill-active-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* =====================================================================
+   Base Document Styles
+   ===================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  letter-spacing: 0.15px;
+  color: var(--ink-body);
+  background: var(--bg-canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  user-select: none;
+}
+
+input, textarea, select, [data-selectable="true"] {
+  user-select: text;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.yap-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.yap-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.yap-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+  background-clip: padding-box;
+}
+
+/* Editorial page heading */
+.page-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.page-lead {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.section-label {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+/* Soft warm-stone settings panel with whisper-light inset row dividers */
+.hairline-list {
+  background: var(--bg-panel);
+  border-radius: 16px;
+  border: 0;
+  padding: 6px 26px;
+}
+
+.hairline-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--row-divider);
+}
+
+.hairline-row:last-child {
+  border-bottom: 0;
+}
+
+.hairline-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+}
+
+.row-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.row-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.row-desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.yap-input,
+.yap-select,
+.yap-textarea {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-size: 13px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.yap-input:hover,
+.yap-select:hover,
+.yap-textarea:hover {
+  border-color: var(--border-hover);
+}
+
+.yap-input::placeholder,
+.yap-textarea::placeholder {
+  color: var(--ink-muted);
+}
+
+.yap-textarea {
+  height: auto;
+  padding: 9px 12px;
+  line-height: 1.48;
+  resize: vertical;
+  width: 100%;
+}
+
+.yap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms var(--ease-snap), border-color 150ms ease, color 150ms ease, transform 120ms ease;
+}
+
+.yap-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.yap-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Calm uniform Change action button */
+.yap-btn-soft {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 144px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--bg-btn-soft);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.yap-btn-soft:hover:not(:disabled) {
+  background: var(--bg-btn-soft-hover);
+}
+
+.yap-btn-soft:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.yap-btn-soft:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.yap-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.yap-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.yap-btn-secondary {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+.yap-btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--bg-surface-soft);
+}
+
+.yap-btn-ghost {
+  background: transparent;
+  color: var(--ink-body);
+}
+.yap-btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.yap-btn-danger {
+  background: transparent;
+  color: var(--error);
+}
+.yap-btn-danger:hover:not(:disabled) {
+  background: var(--error-soft);
+}
+
+.yap-kbd {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--border-hover);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.yap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.yap-badge-muted {
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

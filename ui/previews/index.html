@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en" data-dir="editorial" data-theme="light" data-mica="on" data-view="settings">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yap — Visual Direction Previews</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Simulated Windows 11 Desktop Backdrop (atmospheric orbs for Editorial, quiet surface for Paper/Studio) -->
+  <div class="desktop-backdrop" aria-hidden="true">
+    <div class="backdrop-wallpaper"></div>
+    <div class="orb orb-mint"></div>
+    <div class="orb orb-peach"></div>
+    <div class="orb orb-sky"></div>
+    <div class="backdrop-grid"></div>
+  </div>
+
+  <!-- Floating Preview Control Bar (outside the app window) -->
+  <header class="preview-toolbar" aria-label="Design preview controls">
+    <div class="toolbar-group toolbar-directions" role="group" aria-label="Visual direction">
+      <button type="button" class="toolbar-pill is-active" data-set-dir="editorial" aria-pressed="true" title="Switch with key 1">
+        <span class="dir-key">1</span>
+        <span class="dir-swatch swatch-editorial" aria-hidden="true"></span>
+        <span class="dir-label">A · ElevenLabs Editorial</span>
+      </button>
+      <button type="button" class="toolbar-pill" data-set-dir="paper" aria-pressed="false" title="Switch with key 2">
+        <span class="dir-key">2</span>
+        <span class="dir-swatch swatch-paper" aria-hidden="true"></span>
+        <span class="dir-label">B · Warm Paper &amp; Pine</span>
+      </button>
+      <button type="button" class="toolbar-pill" data-set-dir="studio" aria-pressed="false" title="Switch with key 3">
+        <span class="dir-key">3</span>
+        <span class="dir-swatch swatch-studio" aria-hidden="true"></span>
+        <span class="dir-label">C · Apple Studio Monochrome</span>
+      </button>
+    </div>
+
+    <div class="toolbar-divider" aria-hidden="true"></div>
+
+    <div class="toolbar-group toolbar-views" role="group" aria-label="Preview view">
+      <button type="button" class="toolbar-seg is-active" data-set-view="settings" aria-pressed="true">Settings</button>
+      <button type="button" class="toolbar-seg" data-set-view="onboarding" aria-pressed="false">Onboarding</button>
+      <button type="button" class="toolbar-seg" data-set-view="island" aria-pressed="false">Dynamic Island</button>
+    </div>
+
+    <div class="toolbar-divider" aria-hidden="true"></div>
+
+    <div class="toolbar-group toolbar-toggles" role="group" aria-label="Surface options">
+      <button type="button" class="toolbar-toggle" id="toolbar-theme-btn" aria-pressed="false" title="Toggle light and dark theme">
+        <span class="icon-slot icon-sun" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </span>
+        <span class="icon-slot icon-moon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </span>
+        <span id="toolbar-theme-label">Light</span>
+      </button>
+
+      <button type="button" class="toolbar-toggle is-active" id="toolbar-mica-btn" aria-pressed="true" title="Toggle translucent Windows 11 Mica sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+          <path d="M9 4v16"></path>
+          <path d="M5.5 8.5h1M5.5 12h1M5.5 15.5h1"></path>
+        </svg>
+        <span>Mica Sidebar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Desktop Stage -->
+  <main class="stage">
+    <!-- Persistent Top-Center Pure #000000 Apple Dynamic Island -->
+    <div class="island-dock" aria-live="polite">
+      <div class="dynamic-island" id="stage-island" data-island-state="listening" data-overlay-style="island">
+        <div class="island-leading">
+          <!-- Listening: red mic badge -->
+          <span class="island-badge badge-listening" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+              <path d="M5 11a7 7 0 0 0 14 0"></path>
+              <path d="M12 18v3"></path>
+            </svg>
+          </span>
+          <!-- Locked: amber padlock badge -->
+          <span class="island-badge badge-locked" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="11" width="14" height="9" rx="2.5"></rect>
+              <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+            </svg>
+          </span>
+          <!-- Thinking: blue spinner arc badge -->
+          <span class="island-badge badge-thinking" aria-hidden="true">
+            <svg class="island-spinner" width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="rgba(10,132,255,0.28)" stroke-width="2.5"></circle>
+              <path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#0A84FF" stroke-width="2.5" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <!-- Done: green checkmark badge -->
+          <span class="island-badge badge-done" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+            </svg>
+          </span>
+          <!-- Error: red alert badge -->
+          <span class="island-badge badge-error" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 8v5"></path>
+              <circle cx="12" cy="16.5" r="0.8" fill="currentColor"></circle>
+            </svg>
+          </span>
+        </div>
+
+        <div class="island-center">
+          <div class="island-waveform" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="island-status-text" id="stage-island-text">Cleaning up…</span>
+        </div>
+
+        <div class="island-trailing">
+          <span class="island-timer" id="stage-island-timer">0:04</span>
+          <span class="island-chip" id="stage-island-chip">Pasted</span>
+        </div>
+      </div>
+      <div class="island-caption" id="stage-island-caption">
+        <span>Apple Dynamic Island (Top)</span>
+        <span class="island-caption-sep" aria-hidden="true">·</span>
+        <span id="stage-island-state-label">Listening</span>
+      </div>
+    </div>
+
+    <!-- Direction descriptor subtitle sitting quietly above the window -->
+    <div class="direction-meta" id="direction-meta">
+      <strong id="dir-meta-title">ElevenLabs Quiet Editorial</strong>
+      <span id="dir-meta-desc">Warm off-white paper canvas, EB Garamond serif headings, near-black ink pills, faint pastel atmosphere strictly behind the window.</span>
+    </div>
+
+    <!-- ================================================================
+         VIEW 1: SETTINGS WINDOW (~920x640)
+         ================================================================ -->
+    <section class="app-view is-active" id="view-settings" aria-label="Yap Settings mockup">
+      <div class="window-frame" role="region" aria-label="Yap desktop settings window">
+        <!-- Windows 11 Caption Buttons (top-right inside window chrome) -->
+        <div class="win-caption-controls" aria-hidden="true">
+          <button type="button" class="win-btn" tabindex="-1" title="Minimize">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"></path></svg>
+          </button>
+          <button type="button" class="win-btn" tabindex="-1" title="Maximize">
+            <svg width="10" height="10" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1"></rect></svg>
+          </button>
+          <button type="button" class="win-btn win-btn-close" tabindex="-1" title="Close (destroys WebView2)">
+            <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1"></path></svg>
+          </button>
+        </div>
+
+        <!-- 200px Left Sidebar -->
+        <aside class="app-sidebar" aria-label="Settings navigation">
+          <div class="sidebar-brand">
+            <!-- Custom minimal geometric Yap sound-pill mark (original inline SVG) -->
+            <div class="yap-mark" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+                <rect x="2" y="2" width="24" height="24" rx="7.5" fill="currentColor"></rect>
+                <rect x="7.5" y="11" width="2.8" height="6" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+                <rect x="12.6" y="7.5" width="2.8" height="13" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+                <rect x="17.7" y="10" width="2.8" height="8" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+              </svg>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">Yap</span>
+              <span class="brand-status"><span class="status-dot dot-green" aria-hidden="true"></span>Ready · 4.4 MB RAM</span>
+            </div>
+          </div>
+
+          <nav class="sidebar-nav" role="tablist" aria-label="Settings sections">
+            <button type="button" class="nav-item is-active" role="tab" id="tab-talk" aria-selected="true" aria-controls="panel-talk" data-tab="talk">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                <path d="M5 11a7 7 0 0 0 14 0"></path>
+                <path d="M12 18v3"></path>
+                <path d="M8.5 21h7"></path>
+              </svg>
+              <span>Talk</span>
+            </button>
+
+            <button type="button" class="nav-item" role="tab" id="tab-vibe" aria-selected="false" aria-controls="panel-vibe" data-tab="vibe" tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16"></path>
+                <path d="M4 12h10"></path>
+                <path d="M4 17h13"></path>
+                <circle cx="18" cy="12" r="2"></circle>
+              </svg>
+              <span>Vibe</span>
+            </button>
+
+            <button type="button" class="nav-item" role="tab" id="tab-words" aria-selected="false" aria-controls="panel-words" data-tab="words" tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                <path d="M9 8h6M9 12h4"></path>
+              </svg>
+              <span>Words</span>
+            </button>
+
+            <button type="button" class="nav-item" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" data-tab="history" tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3.5 2"></path>
+              </svg>
+              <span>History</span>
+            </button>
+
+            <button type="button" class="nav-item" role="tab" id="tab-privacy" aria-selected="false" aria-controls="panel-privacy" data-tab="privacy" tabindex="-1">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l7.5 3v5.5c0 4.5-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5-7.5-9.5V6L12 3z"></path>
+                <path d="M9 12l2 2 4-4"></path>
+              </svg>
+              <span>Privacy</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-footer">
+            <button type="button" class="sidebar-theme-btn" id="sidebar-theme-btn" aria-pressed="false">
+              <span class="theme-switch-label">
+                <span class="icon-slot icon-sun" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"></path>
+                  </svg>
+                </span>
+                <span class="icon-slot icon-moon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </span>
+                <span id="sidebar-theme-label">Light mode</span>
+              </span>
+              <span class="mini-switch" aria-hidden="true"><span class="mini-switch-thumb"></span></span>
+            </button>
+            <div class="sidebar-version">v0.4 preview · Local only</div>
+          </div>
+        </aside>
+
+        <!-- Main Scrollable Content Area -->
+        <div class="window-content">
+          <!-- TAB: TALK -->
+          <div class="tab-panel is-active" role="tabpanel" id="panel-talk" aria-labelledby="tab-talk">
+            <div class="panel-header">
+              <h1 class="panel-title">Talk</h1>
+              <p class="panel-subtitle">Choose your microphone, push-to-talk key, and how Yap listens.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row">
+                <div class="row-info">
+                  <label class="row-title" for="mic-select">Microphone</label>
+                  <p class="row-desc">Audio stays strictly in RAM and drops immediately after pasting.</p>
+                </div>
+                <div class="row-control row-control-inline">
+                  <select id="mic-select" class="input-select">
+                    <option value="default">System Default (Realtek Array)</option>
+                    <option value="blue">Blue Yeti USB Microphone</option>
+                    <option value="airpods">AirPods Pro (Hands-Free)</option>
+                    <option value="sony">Sony WH-1000XM5</option>
+                  </select>
+                  <button type="button" class="btn-secondary" id="talk-mic-test-btn" aria-pressed="false">Test Mic</button>
+                </div>
+              </div>
+              <div class="settings-row meter-strip" id="talk-meter-strip">
+                <div class="meter-track" aria-label="Microphone input level">
+                  <div class="meter-bars" id="talk-meter-bars"></div>
+                </div>
+                <span class="meter-status" id="talk-mic-status">Ready to test</span>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row">
+                <div class="row-info">
+                  <span class="row-title">Talk key</span>
+                  <p class="row-desc">Hold to speak and release to paste. Double-tap to lock hands-free. Press <kbd>Esc</kbd> to cancel.</p>
+                </div>
+                <div class="row-control row-control-inline">
+                  <button type="button" class="keycap-display" id="talk-key-badge" aria-live="polite">Right Ctrl</button>
+                  <button type="button" class="btn-secondary" id="record-key-btn">Record Key</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row row-stack">
+                <div class="row-info">
+                  <span class="row-title">Language</span>
+                  <p class="row-desc" id="lang-description">Translates spoken Hinglish naturally into crisp English while keeping Indian names intact.</p>
+                </div>
+                <div class="seg-group seg-wrap" role="radiogroup" aria-label="Dictation language" id="lang-selector">
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="auto">Auto</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="en">English</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="hi">Hindi (Devanagari)</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-lang="hinglish">Hinglish (Roman)</button>
+                  <button type="button" class="seg-btn is-selected" role="radio" aria-checked="true" data-lang="hi-en">Hinglish → English</button>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="row-info">
+                  <span class="row-title">Overlay style</span>
+                  <p class="row-desc">Never steals focus from Notepad, Chrome, or VS Code.</p>
+                </div>
+                <div class="seg-group" role="radiogroup" aria-label="Overlay style" id="overlay-style-selector">
+                  <button type="button" class="seg-btn is-selected" role="radio" aria-checked="true" data-overlay="island">Apple Dynamic Island (Top)</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-overlay="pill">Bottom Pill</button>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="row-info">
+                  <span class="row-title">Speech model</span>
+                  <p class="row-desc">Whisper Turbo keeps release-to-paste under 1 second on cloud.</p>
+                </div>
+                <div class="seg-group" role="radiogroup" aria-label="Speech model" id="model-selector">
+                  <button type="button" class="seg-btn is-selected" role="radio" aria-checked="true" data-model="turbo">Whisper Turbo · Fast</button>
+                  <button type="button" class="seg-btn" role="radio" aria-checked="false" data-model="v3">Whisper v3 · Max Accuracy</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB: VIBE -->
+          <div class="tab-panel" role="tabpanel" id="panel-vibe" aria-labelledby="tab-vibe" hidden>
+            <div class="panel-header">
+              <h1 class="panel-title">Vibe</h1>
+              <p class="panel-subtitle">Pick how Yap cleans up filler words, punctuation, and tone before pasting.</p>
+            </div>
+
+            <div class="vibe-grid" role="radiogroup" aria-label="Default writing vibe" id="vibe-grid">
+              <button type="button" class="vibe-card" role="radio" aria-checked="false" data-vibe="raw">
+                <div class="vibe-card-top">
+                  <span class="vibe-name">Raw</span>
+                  <span class="vibe-radio" aria-hidden="true"></span>
+                </div>
+                <p class="vibe-desc">Direct transcript with minimal changes. Best for code comments or exact quotes.</p>
+              </button>
+
+              <button type="button" class="vibe-card is-selected" role="radio" aria-checked="true" data-vibe="clean">
+                <div class="vibe-card-top">
+                  <span class="vibe-name">Clean</span>
+                  <span class="vibe-radio" aria-hidden="true"></span>
+                </div>
+                <p class="vibe-desc">Removes ums, repeats, and false starts while keeping your natural voice.</p>
+              </button>
+
+              <button type="button" class="vibe-card" role="radio" aria-checked="false" data-vibe="casual">
+                <div class="vibe-card-top">
+                  <span class="vibe-name">Casual</span>
+                  <span class="vibe-radio" aria-hidden="true"></span>
+                </div>
+                <p class="vibe-desc">Relaxed, short sentences ideal for WhatsApp, Slack, and Discord chats.</p>
+              </button>
+
+              <button type="button" class="vibe-card" role="radio" aria-checked="false" data-vibe="formal">
+                <div class="vibe-card-top">
+                  <span class="vibe-name">Formal</span>
+                  <span class="vibe-radio" aria-hidden="true"></span>
+                </div>
+                <p class="vibe-desc">Crisp structure and polished phrasing for emails, PR reviews, and docs.</p>
+              </button>
+            </div>
+
+            <!-- Live Before / After Preview -->
+            <div class="preview-compare-card">
+              <div class="compare-header">
+                <span class="row-title">Live preview</span>
+                <div class="sample-pills" role="group" aria-label="Sample spoken clips">
+                  <button type="button" class="chip-btn is-active" data-sample="0">Hinglish standup</button>
+                  <button type="button" class="chip-btn" data-sample="1">Client email</button>
+                  <button type="button" class="chip-btn" data-sample="2">Bug note</button>
+                </div>
+              </div>
+              <div class="compare-columns">
+                <div class="compare-box">
+                  <span class="compare-label">Spoken audio transcript</span>
+                  <p class="compare-text compare-raw" id="vibe-before-text"></p>
+                </div>
+                <div class="compare-arrow" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"></path>
+                    <path d="M13 6l6 6-6 6"></path>
+                  </svg>
+                </div>
+                <div class="compare-box compare-box-after">
+                  <span class="compare-label">Pasted output · <span id="vibe-after-badge">Clean</span></span>
+                  <p class="compare-text" id="vibe-after-text"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Per-App Vibe Rules -->
+            <div class="section-bar">
+              <h2 class="section-heading">Per-app rules</h2>
+              <button type="button" class="btn-secondary btn-sm" id="toggle-add-rule-btn">+ Add rule</button>
+            </div>
+
+            <form class="inline-add-form" id="add-rule-form" hidden>
+              <input type="text" class="input-text" id="rule-app-input" placeholder="App name (e.g. Notion, Terminal)" aria-label="Application name" required>
+              <select class="input-select" id="rule-vibe-select" aria-label="Vibe for app">
+                <option value="Raw">Raw</option>
+                <option value="Clean" selected>Clean</option>
+                <option value="Casual">Casual</option>
+                <option value="Formal">Formal</option>
+              </select>
+              <button type="submit" class="btn-primary btn-sm">Save rule</button>
+              <button type="button" class="btn-ghost btn-sm" id="cancel-add-rule-btn">Cancel</button>
+            </form>
+
+            <div class="settings-group" id="rules-list"></div>
+          </div>
+
+          <!-- TAB: WORDS -->
+          <div class="tab-panel" role="tabpanel" id="panel-words" aria-labelledby="tab-words" hidden>
+            <div class="panel-header">
+              <h1 class="panel-title">Words</h1>
+              <p class="panel-subtitle">Teach Yap names, acronyms, and quick phrases it should always spell right.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row row-stack">
+                <div class="row-info">
+                  <span class="row-title">Personal dictionary</span>
+                  <p class="row-desc">Biases transcription toward your exact project names and spellings.</p>
+                </div>
+                <form class="dict-form" id="dict-add-form">
+                  <input type="text" class="input-text" id="dict-word-input" placeholder="Add a word, name, or acronym…" aria-label="Add word to dictionary">
+                  <button type="submit" class="btn-primary">Add word</button>
+                </form>
+                <div class="chip-list" id="dict-chip-list" aria-label="Saved dictionary words"></div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row">
+                <div class="row-info">
+                  <div class="title-with-badge">
+                    <span class="row-title">Built-in Indian Names Lexicon</span>
+                    <span class="soft-badge">32,847 names · 0 MB idle RAM</span>
+                  </div>
+                  <p class="row-desc">Phonetic matching fixes names like <em>Aishwarya</em>, <em>Subramanian</em>, and <em>Pranav</em> locally after transcription without sending a giant list over the network.</p>
+                </div>
+                <div class="row-control">
+                  <button type="button" class="toggle-switch is-on" id="lexicon-toggle" role="switch" aria-checked="true" aria-label="Enable built-in Indian Names Lexicon">
+                    <span class="toggle-thumb"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-bar">
+              <h2 class="section-heading">Voice snippets</h2>
+              <button type="button" class="btn-secondary btn-sm" id="toggle-add-snippet-btn">+ Add snippet</button>
+            </div>
+
+            <form class="inline-add-form" id="add-snippet-form" hidden>
+              <input type="text" class="input-text" id="snippet-trigger-input" placeholder='Trigger phrase (e.g. "my phone")' aria-label="Trigger phrase" required>
+              <input type="text" class="input-text" id="snippet-expansion-input" placeholder="Expands to…" aria-label="Expanded text" required>
+              <button type="submit" class="btn-primary btn-sm">Save snippet</button>
+              <button type="button" class="btn-ghost btn-sm" id="cancel-add-snippet-btn">Cancel</button>
+            </form>
+
+            <div class="settings-group" id="snippets-list"></div>
+          </div>
+
+          <!-- TAB: HISTORY -->
+          <div class="tab-panel" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
+            <div class="panel-header">
+              <h1 class="panel-title">History</h1>
+              <p class="panel-subtitle">Search, re-paste, or remove recent dictations.</p>
+            </div>
+
+            <div class="privacy-banner" role="note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="9" rx="2.5"></rect>
+                <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              <span>Stored locally on your PC · Text only · Zero audio saved</span>
+            </div>
+
+            <div class="history-toolbar">
+              <div class="search-field">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="M20 20l-3.5-3.5"></path>
+                </svg>
+                <input type="search" id="history-search-input" placeholder="Search transcripts or apps…" aria-label="Search history">
+              </div>
+              <button type="button" class="btn-ghost btn-sm" id="history-undo-btn" hidden>Undo delete</button>
+            </div>
+
+            <div class="settings-group history-list" id="history-list"></div>
+          </div>
+
+          <!-- TAB: PRIVACY -->
+          <div class="tab-panel" role="tabpanel" id="panel-privacy" aria-labelledby="tab-privacy" hidden>
+            <div class="panel-header">
+              <h1 class="panel-title">Privacy</h1>
+              <p class="panel-subtitle">Keys stay in Windows Credential Manager. Audio never touches your disk.</p>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row row-stack">
+                <div class="row-info">
+                  <div class="title-with-badge">
+                    <span class="row-title">Groq API key</span>
+                    <span class="soft-badge" id="key-storage-badge">Windows Credential Manager</span>
+                  </div>
+                  <p class="row-desc">Used only when you dictate. Never written to JSON, TOML, SQLite, or logs.</p>
+                </div>
+                <div class="key-row" id="key-present-row">
+                  <code class="masked-key">gsk_••••••••••••</code>
+                  <span class="conn-status" id="privacy-conn-status"></span>
+                  <div class="key-actions">
+                    <button type="button" class="btn-secondary btn-sm" id="privacy-test-key-btn">Test Connection</button>
+                    <button type="button" class="btn-danger-ghost btn-sm" id="privacy-delete-key-btn">Delete Key</button>
+                  </div>
+                </div>
+                <div class="key-row" id="key-missing-row" hidden>
+                  <input type="password" class="input-text" id="privacy-new-key-input" placeholder="Paste gsk_ key to store securely…" aria-label="Groq API key">
+                  <button type="button" class="btn-primary btn-sm" id="privacy-save-key-btn">Save to Vault</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-row">
+                <div class="row-info">
+                  <span class="row-title">Save local history</span>
+                  <p class="row-desc">Keep recent text-only transcripts on this device so you can re-paste them.</p>
+                </div>
+                <div class="row-control row-control-inline">
+                  <button type="button" class="btn-danger-ghost btn-sm" id="clear-all-history-btn">Clear All History</button>
+                  <button type="button" class="toggle-switch is-on" id="save-history-toggle" role="switch" aria-checked="true" aria-label="Save local history">
+                    <span class="toggle-thumb"></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="guarantee-strip" aria-label="Privacy guarantees">
+              <div class="guarantee-item">
+                <span class="status-dot dot-green" aria-hidden="true"></span>
+                <div>
+                  <strong>Zero telemetry</strong>
+                  <span>No analytics, crash uploaders, or CDNs</span>
+                </div>
+              </div>
+              <div class="guarantee-item">
+                <span class="status-dot dot-green" aria-hidden="true"></span>
+                <div>
+                  <strong>RAM-only audio</strong>
+                  <span>Zero .wav or .pcm files on disk</span>
+                </div>
+              </div>
+              <div class="guarantee-item">
+                <span class="status-dot dot-green" aria-hidden="true"></span>
+                <div>
+                  <strong>Password fields blocked</strong>
+                  <span>IsPassword &amp; ES_PASSWORD checked</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsed-by-default Advanced Settings Accordion -->
+            <div class="settings-group accordion-card">
+              <button type="button" class="accordion-trigger" id="advanced-accordion-btn" aria-expanded="false" aria-controls="advanced-panel">
+                <div class="row-info">
+                  <span class="row-title">Advanced settings</span>
+                  <p class="row-desc">Custom OpenAI-compatible base URL, cleanup model, and prompt override.</p>
+                </div>
+                <svg class="accordion-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 9l6 6 6-6"></path>
+                </svg>
+              </button>
+              <div class="accordion-body" id="advanced-panel" hidden>
+                <div class="adv-field">
+                  <label for="adv-base-url">Base URL</label>
+                  <input type="text" id="adv-base-url" class="input-text" value="api.groq.com/openai/v1" spellcheck="false">
+                </div>
+                <div class="adv-field">
+                  <label for="adv-cleanup-model">Cleanup model ID</label>
+                  <input type="text" id="adv-cleanup-model" class="input-text" value="openai/gpt-oss-20b" spellcheck="false">
+                </div>
+                <div class="adv-field">
+                  <label for="adv-custom-prompt">Custom prompt override</label>
+                  <textarea id="adv-custom-prompt" class="input-textarea" rows="3" placeholder="Optional extra formatting rules (dictated speech stays sandboxed inside nonce delimiters)."></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 2: 3-SCREEN ONBOARDING WIZARD
+         ================================================================ -->
+    <section class="app-view" id="view-onboarding" aria-label="Yap 3-screen onboarding mockup" hidden>
+      <div class="window-frame onboarding-frame" role="region" aria-label="Yap setup wizard">
+        <div class="win-caption-controls" aria-hidden="true">
+          <button type="button" class="win-btn" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"></path></svg></button>
+          <button type="button" class="win-btn win-btn-close" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1"></path></svg></button>
+        </div>
+
+        <div class="onboarding-top">
+          <div class="sidebar-brand onboarding-brand">
+            <div class="yap-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+                <rect x="2" y="2" width="24" height="24" rx="7.5" fill="currentColor"></rect>
+                <rect x="7.5" y="11" width="2.8" height="6" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+                <rect x="12.6" y="7.5" width="2.8" height="13" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+                <rect x="17.7" y="10" width="2.8" height="8" rx="1.4" fill="var(--brand-mark-ink)"></rect>
+              </svg>
+            </div>
+            <span class="brand-name">Yap</span>
+          </div>
+
+          <ol class="stepper" aria-label="Setup steps">
+            <li class="step-dot is-current" data-step-indicator="1"><span>1</span>Mic</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li class="step-dot" data-step-indicator="2"><span>2</span>Talk key</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li class="step-dot" data-step-indicator="3"><span>3</span>First sentence</li>
+          </ol>
+
+          <span class="step-counter" id="onboard-step-counter">1 / 3</span>
+        </div>
+
+        <div class="onboarding-body">
+          <!-- Screen 1: Test your mic -->
+          <div class="onboard-screen is-active" data-step="1">
+            <h1 class="onboard-title">Test your microphone</h1>
+            <p class="onboard-desc">Make sure Yap hears you cleanly before you press the talk key. Nothing you say here is saved.</p>
+
+            <div class="onboard-card">
+              <div class="adv-field">
+                <label for="onboard-mic-select">Input device</label>
+                <select id="onboard-mic-select" class="input-select">
+                  <option value="default">System Default (Realtek Array)</option>
+                  <option value="blue">Blue Yeti USB Microphone</option>
+                  <option value="airpods">AirPods Pro (Hands-Free)</option>
+                </select>
+              </div>
+              <div class="onboard-meter-box">
+                <div class="meter-track meter-track-lg">
+                  <div class="meter-bars" id="onboard-meter-bars"></div>
+                </div>
+                <div class="onboard-meter-footer">
+                  <span class="meter-confirm" id="onboard-mic-confirm">
+                    <span class="status-dot dot-green" aria-hidden="true"></span>
+                    Signal looks clear — say "Hello Yap" to check levels.
+                  </span>
+                  <button type="button" class="btn-secondary btn-sm" id="onboard-mic-toggle" aria-pressed="true">Pause test</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 2: Press your talk key -->
+          <div class="onboard-screen" data-step="2" hidden>
+            <h1 class="onboard-title">Press your talk key</h1>
+            <p class="onboard-desc">Hold your key while you speak and release to paste right where your cursor sits.</p>
+
+            <div class="onboard-card key-capture-card">
+              <button type="button" class="key-pad" id="onboard-key-pad" aria-live="polite">
+                <span class="key-pad-key" id="onboard-key-label">Right Ctrl</span>
+                <span class="key-pad-hint" id="onboard-key-hint">Click here, then press any key to reassign</span>
+              </button>
+              <div class="hotkey-tips">
+                <div class="hotkey-tip">
+                  <kbd>Hold</kbd>
+                  <span>Record &amp; release to paste</span>
+                </div>
+                <div class="hotkey-tip">
+                  <kbd>2× Tap</kbd>
+                  <span>Lock for longer thoughts</span>
+                </div>
+                <div class="hotkey-tip">
+                  <kbd>Esc</kbd>
+                  <span>Cancel without pasting</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Screen 3: Connect & dictate your first sentence -->
+          <div class="onboard-screen" data-step="3" hidden>
+            <h1 class="onboard-title">Connect &amp; dictate your first sentence</h1>
+            <p class="onboard-desc">Choose Cloud for under-1-second latency, or preview Offline mode coming in Phase 5.</p>
+
+            <div class="mode-switch" role="radiogroup" aria-label="Speech engine mode" id="onboard-mode-switch">
+              <button type="button" class="mode-card is-selected" role="radio" aria-checked="true" data-engine="cloud">
+                <strong>Cloud · Groq</strong>
+                <span>Free tier · &lt;1s release-to-paste · stored in Windows Credential Manager</span>
+              </button>
+              <button type="button" class="mode-card" role="radio" aria-checked="false" data-engine="offline">
+                <strong>Offline · Local</strong>
+                <span>Phase 5 preview · sherpa-onnx · lazy-loads &amp; unloads after 5 min idle</span>
+              </button>
+            </div>
+
+            <div class="onboard-card onboard-connect-card" id="onboard-cloud-panel">
+              <div class="key-row">
+                <input type="password" class="input-text" id="onboard-api-input" value="gsk_preview_sample_key_0000" aria-label="Groq API key">
+                <button type="button" class="btn-secondary btn-sm" id="onboard-test-key-btn">Test Key</button>
+              </div>
+              <span class="conn-status" id="onboard-conn-status">Saved to Windows Credential Manager · Ready to try.</span>
+            </div>
+
+            <div class="onboard-card onboard-connect-card" id="onboard-offline-panel" hidden>
+              <div class="offline-preview-row">
+                <div>
+                  <strong>Whisper / Parakeet local pack</strong>
+                  <p class="row-desc">Downloads once (~180 MB). Zero network calls during dictation. Unloads back to &lt;30 MB RAM after 5 idle minutes.</p>
+                </div>
+                <span class="soft-badge">Phase 5 preview</span>
+              </div>
+            </div>
+
+            <div class="first-sentence-card">
+              <div class="first-sentence-top">
+                <span class="row-title">Try your first sentence</span>
+                <button type="button" class="btn-primary btn-sm" id="simulate-dictate-btn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+                    <path d="M5 11a7 7 0 0 0 14 0"></path>
+                  </svg>
+                  <span id="simulate-dictate-label">Simulate Hold &amp; Speak</span>
+                </button>
+              </div>
+              <div class="first-sentence-box" id="first-sentence-output" aria-live="polite">
+                <span class="sentence-placeholder">Click “Simulate Hold &amp; Speak” to watch the Dynamic Island animate and paste a clean Hinglish → English line.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="onboarding-footer">
+          <button type="button" class="btn-ghost" id="onboard-back-btn" disabled>Back</button>
+          <div class="footer-note">Press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> anytime to compare directions</div>
+          <button type="button" class="btn-primary" id="onboard-next-btn">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VIEW 3: DYNAMIC ISLAND STATES SHOWCASE
+         ================================================================ -->
+    <section class="app-view" id="view-island" aria-label="Apple Dynamic Island states showcase" hidden>
+      <div class="window-frame island-showcase-frame" role="region" aria-label="Dynamic Island state gallery">
+        <div class="win-caption-controls" aria-hidden="true">
+          <button type="button" class="win-btn" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 5h8" stroke="currentColor" stroke-width="1"></path></svg></button>
+          <button type="button" class="win-btn win-btn-close" tabindex="-1"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1"></path></svg></button>
+        </div>
+
+        <div class="showcase-header">
+          <div>
+            <h1 class="panel-title">Dynamic Island States</h1>
+            <p class="panel-subtitle">Matches Yap’s shipped Phase 2 native Win32 capsule: pure <code>#000000</code> obsidian, <code>1px</code> specular rim, concentric 28pt badges, never steals focus.</p>
+          </div>
+          <div class="island-state-pills" role="group" aria-label="Select active Dynamic Island state" id="island-state-pills">
+            <button type="button" class="chip-btn is-active" data-set-island="listening" aria-pressed="true">Listening</button>
+            <button type="button" class="chip-btn" data-set-island="locked" aria-pressed="false">Locked</button>
+            <button type="button" class="chip-btn" data-set-island="thinking" aria-pressed="false">Thinking</button>
+            <button type="button" class="chip-btn" data-set-island="done" aria-pressed="false">Done</button>
+            <button type="button" class="chip-btn" data-set-island="error" aria-pressed="false">Error</button>
+            <button type="button" class="chip-btn" data-set-island="hidden" aria-pressed="false">Hidden</button>
+          </div>
+        </div>
+
+        <div class="island-gallery-grid" id="island-gallery-grid">
+          <button type="button" class="gallery-cell is-selected" data-set-island="listening">
+            <div class="gallery-stage">
+              <div class="dynamic-island" data-island-state="listening">
+                <div class="island-leading">
+                  <span class="island-badge badge-listening"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3"></path></svg></span>
+                </div>
+                <div class="island-center">
+                  <div class="island-waveform"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="island-trailing"><span class="island-timer">0:04</span></div>
+              </div>
+            </div>
+            <div class="gallery-meta"><strong>Listening</strong><span>Hold Right Ctrl · #FF453A mic + live 7-bar waveform</span></div>
+          </button>
+
+          <button type="button" class="gallery-cell" data-set-island="locked">
+            <div class="gallery-stage">
+              <div class="dynamic-island" data-island-state="locked">
+                <div class="island-leading">
+                  <span class="island-badge badge-locked"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
+                </div>
+                <div class="island-center">
+                  <div class="island-waveform"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="island-trailing"><span class="island-timer">0:19</span></div>
+              </div>
+            </div>
+            <div class="gallery-meta"><strong>Locked (Hands-Free)</strong><span>Double-tap Right Ctrl · #FF9F0A padlock</span></div>
+          </button>
+
+          <button type="button" class="gallery-cell" data-set-island="thinking">
+            <div class="gallery-stage">
+              <div class="dynamic-island" data-island-state="thinking">
+                <div class="island-leading">
+                  <span class="island-badge badge-thinking"><svg class="island-spinner" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="rgba(10,132,255,0.28)" stroke-width="2.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" stroke="#0A84FF" stroke-width="2.5" stroke-linecap="round"></path></svg></span>
+                </div>
+                <div class="island-center"><span class="island-status-text">Cleaning up…</span></div>
+                <div class="island-trailing"></div>
+              </div>
+            </div>
+            <div class="gallery-meta"><strong>Thinking</strong><span>STT + Cleanup LLM · #0A84FF arc spinner</span></div>
+          </button>
+
+          <button type="button" class="gallery-cell" data-set-island="done">
+            <div class="gallery-stage">
+              <div class="dynamic-island" data-island-state="done">
+                <div class="island-leading">
+                  <span class="island-badge badge-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                </div>
+                <div class="island-center"><span class="island-status-text">Inserted at cursor</span></div>
+                <div class="island-trailing"><span class="island-chip">Pasted</span></div>
+              </div>
+            </div>
+            <div class="gallery-meta"><strong>Done</strong><span>Auto-collapses cleanly · #30D158 checkmark</span></div>
+          </button>
+
+          <button type="button" class="gallery-cell" data-set-island="error">
+            <div class="gallery-stage">
+              <div class="dynamic-island" data-island-state="error">
+                <div class="island-leading">
+                  <span class="island-badge badge-error"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5"></path><circle cx="12" cy="16.5" r="0.8" fill="currentColor"></circle></svg></span>
+                </div>
+                <div class="island-center"><span class="island-status-text">Mic disconnected</span></div>
+                <div class="island-trailing"><span class="island-chip island-chip-error">Retry</span></div>
+              </div>
+            </div>
+            <div class="gallery-meta"><strong>Error</strong><span>Plain message + recovery · #FF453A alert</span></div>
+          </button>
+
+          <button type="button" class="gallery-cell" data-set-island="hidden">
+            <div class="gallery-stage">
+              <div class="hidden-island-placeholder">Idle · Hidden (0% CPU, no overlay window drawn)</div>
+            </div>
+            <div class="gallery-meta"><strong>Hidden</strong><span>Invisible between dictations · 4.4 MB idle RAM</span></div>
+          </button>
+        </div>
+
+        <div class="showcase-notes">
+          <div class="note-item">
+            <strong>Specularity</strong>
+            <span>Pure <code>#000000</code> surface with <code>1px solid rgba(255,255,255,0.14)</code> rim reads crisp against both light and dark wallpapers.</span>
+          </div>
+          <div class="note-item">
+            <strong>Bottom Pill option</strong>
+            <span>Toggle “Bottom Pill” inside Talk settings to preview the compact dock variant using the exact same tokens.</span>
+          </div>
+          <div class="note-item">
+            <strong>Zero focus steal</strong>
+            <span>Rendered via <code>WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST</code> with <code>tiny-skia</code> in native Win32.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

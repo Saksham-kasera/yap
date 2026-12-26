@@ -1,0 +1,12 @@
+[package]
+name = "yap-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+yap-core.workspace = true
+zeroize.workspace = true
+cpal = "0.18"
+rubato = "5.1"
+hound = "3.5"

@@ -1,0 +1,9 @@
+# Copy to backend/.dev.vars for local `wrangler dev` only.
+# NEVER commit .dev.vars or real secrets to git.
+# In production set each secret with: wrangler secret put <NAME>
+
+GROQ_API_KEY=gsk_replace_with_your_backend_groq_key
+GOOGLE_CLIENT_ID=replace_with_google_oauth_client_id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=replace_with_google_oauth_client_secret
+SESSION_SIGNING_SECRET=replace_with_at_least_32_random_bytes_hex_or_base64
+API_KEY_PEPPER=replace_with_at_least_32_random_bytes_hex_or_base64
