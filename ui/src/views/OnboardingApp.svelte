@@ -4,9 +4,11 @@
     cancelHotkeyCapture,
     completeOnboarding,
     downloadLocalModel,
+    getMacPermissions,
     listLocalModels,
     listMicrophones,
     onYapEvent,
+    openMacPermissionSettings,
     saveAndTestApiKey,
     setEngineMode,
     startMicTest,
@@ -15,6 +17,7 @@
     type AppStateDto,
     type HotkeyCapturedEvent,
     type LocalModelStatusDto,
+    type MacPermissionsDto,
     type MicLevelEvent,
     type MicrophoneDto,
     type ModelDownloadProgressEvent
@@ -51,6 +54,22 @@
     { id: 'cloud', label: 'Cloud · Groq' },
     { id: 'offline', label: 'Offline' }
   ];
+
+  let isMac = $derived(appState.platform === 'macos');
+  let vaultLabel = $derived(isMac ? 'macOS Keychain' : 'Windows');
+  let macPerms = $state<MacPermissionsDto | null>(null);
+
+  $effect(() => {
+    macPerms = appState.mac_permissions ?? null;
+  });
+
+  async function refreshMacPerms(): Promise<void> {
+    try {
+      macPerms = await getMacPermissions();
+    } catch {
+      // ignore outside macOS
+    }
+  }
 
   let localModels = $state<LocalModelStatusDto[]>([]);
   let dlProgress = $state<Record<string, ModelDownloadProgressEvent>>({});
@@ -310,6 +329,44 @@
               <span class="guide-sep" aria-hidden="true">·</span>
               <span><kbd class="yap-kbd">Esc</kbd> cancel</span>
             </p>
+
+            {#if isMac}
+              <div class="mac-perms-box">
+                <div class="mac-perm-row">
+                  <span class="mac-perm-label">
+                    Accessibility
+                    <span class={['yap-badge', macPerms?.accessibility && 'is-ok']}>
+                      {macPerms?.accessibility ? 'Allowed' : 'Needed to paste'}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    class="yap-btn-soft"
+                    onclick={() => void openMacPermissionSettings('accessibility')}
+                  >
+                    Open Settings
+                  </button>
+                </div>
+                <div class="mac-perm-row">
+                  <span class="mac-perm-label">
+                    Input Monitoring
+                    <span class={['yap-badge', macPerms?.input_monitoring && 'is-ok']}>
+                      {macPerms?.input_monitoring ? 'Allowed' : 'Needed for hotkey'}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    class="yap-btn-soft"
+                    onclick={() => void openMacPermissionSettings('input_monitoring')}
+                  >
+                    Open Settings
+                  </button>
+                </div>
+                <button type="button" class="yap-btn-ghost mac-refresh-btn" onclick={refreshMacPerms}>
+                  Refresh permission status
+                </button>
+              </div>
+            {/if}
           </div>
         {:else}
           <h1 class="page-heading">Connect &amp; speak your first sentence</h1>
@@ -350,9 +407,9 @@
                 {#if keyMessage}
                   {keyMessage}
                 {:else if appState.has_api_key}
-                  Key saved securely on Windows.
+                  Key saved securely in {vaultLabel}.
                 {:else}
-                  Saved securely on Windows — nothing else gets sent.
+                  Saved securely in {vaultLabel} — nothing else gets sent.
                 {/if}
               </p>
             </div>
@@ -699,6 +756,40 @@
     font-size: 13.5px;
     font-weight: 500;
     color: var(--ink);
+  }
+
+  .mac-perms-box {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+
+  .mac-perm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .mac-perm-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .mac-refresh-btn {
+    align-self: flex-start;
+    font-size: 12px;
+    padding: 4px 0;
   }
 
   .onboard-foot {

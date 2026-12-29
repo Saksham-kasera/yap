@@ -1,9 +1,11 @@
-//! JSON settings persistence in `%APPDATA%\Yap\config.json`.
+//! JSON settings persistence in `%APPDATA%\Yap\config.json` (Windows),
+//! `~/Library/Application Support/Yap/config.json` (macOS), or `$XDG_CONFIG_HOME/Yap/config.json`.
 //!
 //! Privacy invariant: API keys and secrets are NEVER written to `config.json`.
-//! All secrets live strictly in Windows Credential Manager.
+//! All secrets live strictly in the OS keychain / Windows Credential Manager.
 
 use std::env;
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -13,20 +15,73 @@ use yap_core::traits::YapError;
 
 const CONFIG_FILENAME: &str = "config.json";
 
-/// Resolves Yap's per-user configuration and local data directory (`%APPDATA%\Yap`).
-pub fn app_data_dir() -> Result<PathBuf, YapError> {
-    if let Some(appdata) = env::var_os("APPDATA").filter(|v| !v.is_empty()) {
-        return Ok(PathBuf::from(appdata).join(CONFIG_DIR_NAME));
+/// Pure testable resolver for Yap's per-user configuration directory across platforms.
+pub fn resolve_app_data_dir(
+    is_windows: bool,
+    is_macos: bool,
+    appdata: Option<&OsStr>,
+    userprofile: Option<&OsStr>,
+    home: Option<&OsStr>,
+    xdg_config_home: Option<&OsStr>,
+) -> Result<PathBuf, YapError> {
+    fn non_empty(v: Option<&OsStr>) -> Option<&OsStr> {
+        v.filter(|s| !s.is_empty())
     }
-    if let Some(profile) = env::var_os("USERPROFILE").filter(|v| !v.is_empty()) {
-        return Ok(PathBuf::from(profile)
-            .join("AppData")
-            .join("Roaming")
+
+    if is_windows {
+        if let Some(dir) = non_empty(appdata) {
+            return Ok(PathBuf::from(dir).join(CONFIG_DIR_NAME));
+        }
+        if let Some(profile) = non_empty(userprofile) {
+            return Ok(PathBuf::from(profile)
+                .join("AppData")
+                .join("Roaming")
+                .join(CONFIG_DIR_NAME));
+        }
+        return Err(YapError::StorageError(
+            "Unable to resolve %APPDATA% or %USERPROFILE% directory".into(),
+        ));
+    }
+
+    if is_macos {
+        if let Some(home_dir) = non_empty(home) {
+            return Ok(PathBuf::from(home_dir)
+                .join("Library")
+                .join("Application Support")
+                .join(CONFIG_DIR_NAME));
+        }
+        return Err(YapError::StorageError(
+            "Unable to resolve $HOME directory for Application Support".into(),
+        ));
+    }
+
+    if let Some(xdg) = non_empty(xdg_config_home) {
+        return Ok(PathBuf::from(xdg).join(CONFIG_DIR_NAME));
+    }
+    if let Some(home_dir) = non_empty(home) {
+        return Ok(PathBuf::from(home_dir)
+            .join(".config")
             .join(CONFIG_DIR_NAME));
     }
     Err(YapError::StorageError(
-        "Unable to resolve %APPDATA% or %USERPROFILE% directory".into(),
+        "Unable to resolve $XDG_CONFIG_HOME or $HOME directory".into(),
     ))
+}
+
+/// Resolves Yap's per-user configuration and local data directory.
+pub fn app_data_dir() -> Result<PathBuf, YapError> {
+    let appdata = env::var_os("APPDATA");
+    let userprofile = env::var_os("USERPROFILE");
+    let home = env::var_os("HOME");
+    let xdg_config = env::var_os("XDG_CONFIG_HOME");
+    resolve_app_data_dir(
+        cfg!(windows),
+        cfg!(target_os = "macos"),
+        appdata.as_deref(),
+        userprofile.as_deref(),
+        home.as_deref(),
+        xdg_config.as_deref(),
+    )
 }
 
 /// JSON file store for non-secret `AppConfig`.
@@ -195,5 +250,84 @@ mod tests {
             assert!(!lower.contains("password"), "secret field leaked: {key}");
             assert!(!lower.contains("token"), "secret field leaked: {key}");
         }
+    }
+
+    #[test]
+    fn resolves_platform_app_data_dirs_correctly() {
+        let win = resolve_app_data_dir(
+            true,
+            false,
+            Some(OsStr::new("C:\\Users\\Ada\\AppData\\Roaming")),
+            Some(OsStr::new("C:\\Users\\Ada")),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            win,
+            PathBuf::from("C:\\Users\\Ada\\AppData\\Roaming").join(CONFIG_DIR_NAME)
+        );
+
+        let win_fallback = resolve_app_data_dir(
+            true,
+            false,
+            None,
+            Some(OsStr::new("C:\\Users\\Ada")),
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            win_fallback,
+            PathBuf::from("C:\\Users\\Ada")
+                .join("AppData")
+                .join("Roaming")
+                .join(CONFIG_DIR_NAME)
+        );
+
+        let mac = resolve_app_data_dir(
+            false,
+            true,
+            None,
+            None,
+            Some(OsStr::new("/Users/ada")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            mac,
+            PathBuf::from("/Users/ada")
+                .join("Library")
+                .join("Application Support")
+                .join(CONFIG_DIR_NAME)
+        );
+        assert!(resolve_app_data_dir(false, true, None, None, Some(OsStr::new("")), None).is_err());
+
+        let linux = resolve_app_data_dir(
+            false,
+            false,
+            None,
+            None,
+            Some(OsStr::new("/home/ada")),
+            Some(OsStr::new("/custom/cfg")),
+        )
+        .unwrap();
+        assert_eq!(linux, PathBuf::from("/custom/cfg").join(CONFIG_DIR_NAME));
+
+        let linux_fallback = resolve_app_data_dir(
+            false,
+            false,
+            None,
+            None,
+            Some(OsStr::new("/home/ada")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            linux_fallback,
+            PathBuf::from("/home/ada")
+                .join(".config")
+                .join(CONFIG_DIR_NAME)
+        );
     }
 }

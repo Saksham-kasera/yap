@@ -22,4 +22,9 @@ yap-core.workspace = true
 yap-storage.workspace = true
 yap-stt-cloud.workspace = true
 yap-stt-local.workspace = true
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
 yap-win.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+yap-mac.workspace = true

@@ -77,13 +77,21 @@ impl ShortcutModifiers {
     pub fn ordered_display_names(self) -> Vec<&'static str> {
         let mut names = Vec::new();
         if self.contains(Self::WIN) {
-            names.push("Win");
+            names.push(if cfg!(target_os = "macos") {
+                "Cmd"
+            } else {
+                "Win"
+            });
         }
         if self.contains(Self::CTRL) {
             names.push("Ctrl");
         }
         if self.contains(Self::ALT) {
-            names.push("Alt");
+            names.push(if cfg!(target_os = "macos") {
+                "Option"
+            } else {
+                "Alt"
+            });
         }
         if self.contains(Self::SHIFT) {
             names.push("Shift");
@@ -176,12 +184,25 @@ impl ShortcutPreset {
 
     #[must_use]
     pub const fn title(self) -> &'static str {
-        match self {
-            Self::RightCtrl => "Right Ctrl",
-            Self::RightAlt => "Right Alt",
-            Self::RightShift => "Right Shift",
-            Self::F5 => "F5",
-            Self::CtrlSpace => "Ctrl+Space",
+        #[cfg(target_os = "macos")]
+        {
+            match self {
+                Self::RightCtrl => "Right Control",
+                Self::RightAlt => "Right Option",
+                Self::RightShift => "Right Shift",
+                Self::F5 => "F5",
+                Self::CtrlSpace => "Ctrl+Space",
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            match self {
+                Self::RightCtrl => "Right Ctrl",
+                Self::RightAlt => "Right Alt",
+                Self::RightShift => "Right Shift",
+                Self::F5 => "F5",
+                Self::CtrlSpace => "Ctrl+Space",
+            }
         }
     }
 
@@ -190,7 +211,7 @@ impl ShortcutPreset {
         match self {
             Self::RightCtrl => ShortcutBinding::new(
                 VK_RCONTROL,
-                "Right Ctrl",
+                Self::RightCtrl.title(),
                 ShortcutModifiers::EMPTY,
                 ShortcutBindingKind::ModifierKey,
                 Some(self),
@@ -198,7 +219,7 @@ impl ShortcutPreset {
             ),
             Self::RightAlt => ShortcutBinding::new(
                 VK_RMENU,
-                "Right Alt",
+                Self::RightAlt.title(),
                 ShortcutModifiers::EMPTY,
                 ShortcutBindingKind::ModifierKey,
                 Some(self),
@@ -206,7 +227,7 @@ impl ShortcutPreset {
             ),
             Self::RightShift => ShortcutBinding::new(
                 VK_RSHIFT,
-                "Right Shift",
+                Self::RightShift.title(),
                 ShortcutModifiers::EMPTY,
                 ShortcutBindingKind::ModifierKey,
                 Some(self),
@@ -271,6 +292,31 @@ struct ModifierDisplaySpec {
     exact_pairs: [(u16, &'static str); 2],
 }
 
+#[cfg(target_os = "macos")]
+const MODIFIER_DISPLAY_SPECS: [ModifierDisplaySpec; 4] = [
+    ModifierDisplaySpec {
+        logical: ShortcutModifiers::WIN,
+        generic_name: "Cmd",
+        exact_pairs: [(VK_LWIN, "Cmd"), (VK_RWIN, "Right Cmd")],
+    },
+    ModifierDisplaySpec {
+        logical: ShortcutModifiers::CTRL,
+        generic_name: "Ctrl",
+        exact_pairs: [(VK_LCONTROL, "Ctrl"), (VK_RCONTROL, "Right Control")],
+    },
+    ModifierDisplaySpec {
+        logical: ShortcutModifiers::ALT,
+        generic_name: "Option",
+        exact_pairs: [(VK_LMENU, "Option"), (VK_RMENU, "Right Option")],
+    },
+    ModifierDisplaySpec {
+        logical: ShortcutModifiers::SHIFT,
+        generic_name: "Shift",
+        exact_pairs: [(VK_LSHIFT, "Shift"), (VK_RSHIFT, "Right Shift")],
+    },
+];
+
+#[cfg(not(target_os = "macos"))]
 const MODIFIER_DISPLAY_SPECS: [ModifierDisplaySpec; 4] = [
     ModifierDisplaySpec {
         logical: ShortcutModifiers::WIN,
@@ -330,14 +376,30 @@ impl ShortcutBinding {
 
     #[must_use]
     pub fn default_hold() -> Self {
-        ShortcutPreset::RightCtrl.binding()
+        #[cfg(target_os = "macos")]
+        {
+            ShortcutPreset::RightAlt.binding()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            ShortcutPreset::RightCtrl.binding()
+        }
     }
 
     #[must_use]
     pub fn default_toggle() -> Self {
-        ShortcutPreset::RightCtrl
-            .binding()
-            .with_added_modifiers(ShortcutModifiers::WIN)
+        #[cfg(target_os = "macos")]
+        {
+            ShortcutPreset::RightAlt
+                .binding()
+                .with_added_modifiers(ShortcutModifiers::WIN)
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            ShortcutPreset::RightCtrl
+                .binding()
+                .with_added_modifiers(ShortcutModifiers::WIN)
+        }
     }
 
     /// Parses a human-entered hotkey specification (e.g. `"right-alt"`, `"ralt"`, `"f5"`,
@@ -723,16 +785,33 @@ impl ShortcutBinding {
 
     #[must_use]
     pub fn exact_modifier_display_label(key_code: u16) -> Option<&'static str> {
-        match key_code {
-            VK_LWIN => Some("Win"),
-            VK_RWIN => Some("Right Win"),
-            VK_LCONTROL => Some("Ctrl"),
-            VK_RCONTROL => Some("Right Ctrl"),
-            VK_LMENU => Some("Alt"),
-            VK_RMENU => Some("Right Alt"),
-            VK_LSHIFT => Some("Shift"),
-            VK_RSHIFT => Some("Right Shift"),
-            _ => None,
+        #[cfg(target_os = "macos")]
+        {
+            match key_code {
+                VK_LWIN => Some("Cmd"),
+                VK_RWIN => Some("Right Cmd"),
+                VK_LCONTROL => Some("Ctrl"),
+                VK_RCONTROL => Some("Right Control"),
+                VK_LMENU => Some("Option"),
+                VK_RMENU => Some("Right Option"),
+                VK_LSHIFT => Some("Shift"),
+                VK_RSHIFT => Some("Right Shift"),
+                _ => None,
+            }
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            match key_code {
+                VK_LWIN => Some("Win"),
+                VK_RWIN => Some("Right Win"),
+                VK_LCONTROL => Some("Ctrl"),
+                VK_RCONTROL => Some("Right Ctrl"),
+                VK_LMENU => Some("Alt"),
+                VK_RMENU => Some("Right Alt"),
+                VK_LSHIFT => Some("Shift"),
+                VK_RSHIFT => Some("Right Shift"),
+                _ => None,
+            }
         }
     }
 
@@ -1434,12 +1513,16 @@ fn parse_side_specific_modifier_vk(token: &str) -> Option<u16> {
     match token {
         "right-ctrl" | "rctrl" | "rightctrl" | "right-control" => Some(VK_RCONTROL),
         "left-ctrl" | "lctrl" | "leftctrl" | "left-control" => Some(VK_LCONTROL),
-        "right-alt" | "ralt" | "rightalt" | "right-menu" => Some(VK_RMENU),
-        "left-alt" | "lalt" | "leftalt" | "left-menu" => Some(VK_LMENU),
+        "right-alt" | "ralt" | "rightalt" | "right-menu" | "right-option" | "rightoption"
+        | "ropt" | "rightopt" | "right-opt" => Some(VK_RMENU),
+        "left-alt" | "lalt" | "leftalt" | "left-menu" | "left-option" | "leftoption" | "lopt"
+        | "leftopt" | "left-opt" => Some(VK_LMENU),
         "right-shift" | "rshift" | "rightshift" => Some(VK_RSHIFT),
         "left-shift" | "lshift" | "leftshift" => Some(VK_LSHIFT),
-        "right-win" | "rwin" | "rightwin" | "right-super" => Some(VK_RWIN),
-        "left-win" | "lwin" | "leftwin" | "left-super" => Some(VK_LWIN),
+        "right-win" | "rwin" | "rightwin" | "right-super" | "right-cmd" | "rightcmd" | "rcmd"
+        | "right-command" | "rightcommand" => Some(VK_RWIN),
+        "left-win" | "lwin" | "leftwin" | "left-super" | "left-cmd" | "leftcmd" | "lcmd"
+        | "left-command" | "leftcommand" => Some(VK_LWIN),
         _ => None,
     }
 }
@@ -1447,9 +1530,9 @@ fn parse_side_specific_modifier_vk(token: &str) -> Option<u16> {
 fn parse_generic_modifier(token: &str) -> Option<ShortcutModifiers> {
     match token {
         "ctrl" | "control" => Some(ShortcutModifiers::CTRL),
-        "alt" | "menu" => Some(ShortcutModifiers::ALT),
+        "alt" | "menu" | "option" | "opt" => Some(ShortcutModifiers::ALT),
         "shift" => Some(ShortcutModifiers::SHIFT),
-        "win" | "super" | "meta" => Some(ShortcutModifiers::WIN),
+        "win" | "super" | "meta" | "cmd" | "command" => Some(ShortcutModifiers::WIN),
         _ => None,
     }
 }
@@ -1531,7 +1614,7 @@ mod tests {
     #[test]
     fn bare_right_ctrl_hold_lifecycle() {
         let config = ShortcutConfiguration {
-            hold: ShortcutBinding::default_hold(),
+            hold: ShortcutPreset::RightCtrl.binding(),
             toggle: ShortcutBinding::disabled(),
             ..ShortcutConfiguration::disabled()
         };
@@ -1560,7 +1643,7 @@ mod tests {
     #[test]
     fn left_ctrl_does_not_trigger_right_ctrl_hold() {
         let config = ShortcutConfiguration {
-            hold: ShortcutBinding::default_hold(),
+            hold: ShortcutPreset::RightCtrl.binding(),
             toggle: ShortcutBinding::disabled(),
             ..ShortcutConfiguration::disabled()
         };
@@ -1587,6 +1670,7 @@ mod tests {
     #[test]
     fn default_shortcut_specificity_ordering() {
         let config = ShortcutConfiguration::default();
+        let hold_vk = config.hold.key_code;
         let win_down = ShortcutMatcher::reduce(
             ShortcutInputState::default(),
             ShortcutInputEvent::ModifierChanged {
@@ -1595,28 +1679,28 @@ mod tests {
             },
             &config,
         );
-        let rctrl_down = ShortcutMatcher::reduce(
+        let hold_down = ShortcutMatcher::reduce(
             win_down.state,
             ShortcutInputEvent::ModifierChanged {
-                key_code: VK_RCONTROL,
+                key_code: hold_vk,
                 is_down: true,
             },
             &config,
         );
-        let rctrl_up = ShortcutMatcher::reduce(
-            rctrl_down.state,
+        let hold_up = ShortcutMatcher::reduce(
+            hold_down.state,
             ShortcutInputEvent::ModifierChanged {
-                key_code: VK_RCONTROL,
+                key_code: hold_vk,
                 is_down: false,
             },
             &config,
         );
         assert_eq!(
-            rctrl_down.emitted_events,
+            hold_down.emitted_events,
             vec![ShortcutEvent::ToggleActivated, ShortcutEvent::HoldActivated]
         );
         assert_eq!(
-            rctrl_up.emitted_events,
+            hold_up.emitted_events,
             vec![
                 ShortcutEvent::HoldDeactivated,
                 ShortcutEvent::ToggleDeactivated
@@ -2142,7 +2226,12 @@ mod tests {
     fn parse_manual_hotkey_supports_modifiers_special_keys_combos_and_hex_vk() {
         let ralt = ShortcutBinding::parse_manual_hotkey("Right-Alt").unwrap();
         assert_eq!(ralt, ShortcutPreset::RightAlt.binding());
-        assert_eq!(ralt.display_name(), "Right Alt");
+        let expected_ralt = if cfg!(target_os = "macos") {
+            "Right Option"
+        } else {
+            "Right Alt"
+        };
+        assert_eq!(ralt.display_name(), expected_ralt);
         assert_eq!(ShortcutBinding::parse_manual_hotkey("ralt").unwrap(), ralt);
 
         let rshift = ShortcutBinding::parse_manual_hotkey("rshift").unwrap();
@@ -2306,7 +2395,12 @@ mod tests {
     fn from_recorded_key_builds_readable_bindings() {
         let ralt = ShortcutBinding::from_recorded_key(VK_RMENU, ShortcutModifiers::EMPTY, None);
         assert_eq!(ralt, ShortcutPreset::RightAlt.binding());
-        assert_eq!(ralt.display_name(), "Right Alt");
+        let expected_ralt = if cfg!(target_os = "macos") {
+            "Right Option"
+        } else {
+            "Right Alt"
+        };
+        assert_eq!(ralt.display_name(), expected_ralt);
 
         // Even if caller included Right Alt's own modifier mask during key recording
         let ralt_with_self = ShortcutBinding::from_recorded_key(
@@ -2316,7 +2410,7 @@ mod tests {
         );
         assert_eq!(ralt_with_self.kind, ShortcutBindingKind::ModifierKey);
         assert_eq!(ralt_with_self.modifiers, ShortcutModifiers::EMPTY);
-        assert_eq!(ralt_with_self.display_name(), "Right Alt");
+        assert_eq!(ralt_with_self.display_name(), expected_ralt);
 
         let f23 = ShortcutBinding::from_recorded_key(
             VK_F23,
@@ -2324,10 +2418,38 @@ mod tests {
             None,
         );
         assert_eq!(f23.key_display, "F23");
-        assert_eq!(f23.display_name(), "Win + Shift + F23");
+        let expected_f23 = if cfg!(target_os = "macos") {
+            "Cmd + Shift + F23"
+        } else {
+            "Win + Shift + F23"
+        };
+        assert_eq!(f23.display_name(), expected_f23);
 
         let custom_vk = ShortcutBinding::from_recorded_key(0xE9, ShortcutModifiers::EMPTY, None);
         assert_eq!(custom_vk.key_display, "VK 0xE9");
         assert_eq!(ShortcutPreset::laptop_presets().len(), 5);
+    }
+
+    #[test]
+    fn parses_macos_option_and_cmd_hotkey_aliases() {
+        let ropt = ShortcutBinding::parse_manual_hotkey("right-option").unwrap();
+        assert_eq!(ropt.key_code, VK_RMENU);
+        assert_eq!(ropt.preset, Some(ShortcutPreset::RightAlt));
+
+        let ropt_short = ShortcutBinding::parse_manual_hotkey("ropt").unwrap();
+        assert_eq!(ropt_short.key_code, VK_RMENU);
+
+        let cmd_space = ShortcutBinding::parse_manual_hotkey("cmd+space").unwrap();
+        assert_eq!(cmd_space.key_code, VK_SPACE);
+        assert_eq!(cmd_space.modifiers, ShortcutModifiers::WIN);
+        assert_eq!(cmd_space.kind, ShortcutBindingKind::Key);
+
+        let rcmd_f5 = ShortcutBinding::parse_manual_hotkey("right-cmd+f5").unwrap();
+        assert_eq!(rcmd_f5.key_code, VK_F5);
+        assert!(rcmd_f5.modifiers.contains(ShortcutModifiers::WIN));
+        assert_eq!(
+            rcmd_f5.exact_modifier_key_codes.as_ref().unwrap(),
+            &set(&[VK_RWIN])
+        );
     }
 }

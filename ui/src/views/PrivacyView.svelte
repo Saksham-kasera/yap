@@ -152,7 +152,7 @@
             {#if appState.has_api_key}
               <span class="yap-badge">
                 <Icons name="lock" size={11} />
-                <span>Saved on Windows</span>
+                <span>{appState.platform === 'macos' ? 'Saved in macOS Keychain' : 'Saved on Windows'}</span>
               </span>
             {/if}
           </div>

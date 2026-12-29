@@ -5233,6 +5233,7 @@ dependencies = [
  "tokio",
  "yap-audio",
  "yap-core",
+ "yap-mac",
  "yap-storage",
  "yap-stt-cloud",
  "yap-stt-local",
@@ -5260,6 +5261,17 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+ "zeroize",
+]
+
+[[package]]
+name = "yap-mac"
+version = "0.1.0"
+dependencies = [
+ "cc",
+ "serde",
+ "tiny-skia",
+ "yap-core",
  "zeroize",
 ]
 

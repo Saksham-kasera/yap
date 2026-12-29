@@ -142,6 +142,12 @@ export interface LocalWorkerStatusDto {
   idle_timeout_secs: number;
 }
 
+export interface MacPermissionsDto {
+  accessibility: boolean;
+  input_monitoring: boolean;
+  microphone: 'authorized' | 'denied' | 'not_determined' | 'unknown';
+}
+
 export interface AppStateDto {
   config: AppConfigDto;
   has_api_key: boolean;
@@ -151,6 +157,8 @@ export interface AppStateDto {
   version: string;
   history_count: number;
   display_name: string;
+  platform?: 'windows' | 'macos' | 'other';
+  mac_permissions?: MacPermissionsDto | null;
 }
 
 export interface MicrophoneDto {
@@ -949,6 +957,30 @@ export async function getFeatureFlags(): Promise<FeatureFlagsDto> {
     uia_context_opt_in: false,
     auto_update_check: true
   };
+}
+
+export function presetDisplayLabel(
+  preset: HotkeyPreset,
+  platform?: 'windows' | 'macos' | 'other'
+): string {
+  if (platform === 'macos') {
+    if (preset === 'right_alt') return 'Right Option';
+    if (preset === 'right_ctrl') return 'Right Control';
+  }
+  return PRESET_DISPLAY[preset];
+}
+
+export async function getMacPermissions(): Promise<MacPermissionsDto | null> {
+  if (isTauriRuntime()) return invoke<MacPermissionsDto | null>('get_mac_permissions');
+  return null;
+}
+
+export async function openMacPermissionSettings(
+  pane: 'accessibility' | 'input_monitoring' | 'microphone'
+): Promise<void> {
+  if (isTauriRuntime()) {
+    await invoke('open_mac_permission_settings', { pane });
+  }
 }
 
 export async function checkForUpdates(): Promise<UpdateCheckResultDto> {

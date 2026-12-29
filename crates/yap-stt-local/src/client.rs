@@ -69,7 +69,35 @@ impl LocalTranscriberConfig {
     }
 }
 
-/// Resolves `yap-local-stt.exe` next to the running `yap.exe` executable.
+/// Resolves `yap-local-stt` relative to a running executable path.
+///
+/// Checks sibling placement first (`Contents/MacOS/yap-local-stt` or next to `yap.exe`),
+/// then on macOS falls back to the standard `.app` bundle `../Resources/yap-local-stt`.
+#[must_use]
+pub fn resolve_worker_exe_from_current_exe(current_exe: &Path, is_macos: bool) -> PathBuf {
+    let name = if cfg!(windows) && !is_macos {
+        "yap-local-stt.exe"
+    } else {
+        "yap-local-stt"
+    };
+    if let Some(dir) = current_exe.parent() {
+        let sibling = dir.join(name);
+        if sibling.is_file() || !is_macos {
+            return sibling;
+        }
+        if let Some(contents_dir) = dir.parent() {
+            let bundled = contents_dir.join("Resources").join(name);
+            if bundled.is_file() {
+                return bundled;
+            }
+        }
+        return sibling;
+    }
+    PathBuf::from(name)
+}
+
+/// Resolves `yap-local-stt` next to the running `yap` executable (or inside `Contents/Resources/`
+/// on macOS `.app` bundles).
 #[must_use]
 pub fn resolve_worker_exe_path() -> PathBuf {
     let name = if cfg!(windows) {
@@ -78,9 +106,8 @@ pub fn resolve_worker_exe_path() -> PathBuf {
         "yap-local-stt"
     };
     std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join(name)))
-        .unwrap_or_else(|| PathBuf::from(name))
+        .map(|exe| resolve_worker_exe_from_current_exe(&exe, cfg!(target_os = "macos")))
+        .unwrap_or_else(|_| PathBuf::from(name))
 }
 
 struct WorkerHandle {
@@ -333,5 +360,33 @@ impl Transcriber for LocalTranscriber {
             latency_ms: started.elapsed().as_millis() as u64,
             filtered_as_hallucination: false,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_macos_app_bundle_worker_path() {
+        let base =
+            std::env::temp_dir().join(format!("yap_worker_bundle_test_{}", std::process::id()));
+        let macos_dir = base.join("Yap.app").join("Contents").join("MacOS");
+        let resources_dir = base.join("Yap.app").join("Contents").join("Resources");
+        let _ = std::fs::create_dir_all(&macos_dir);
+        let _ = std::fs::create_dir_all(&resources_dir);
+        let fake_exe = macos_dir.join("yap");
+        let bundled_worker = resources_dir.join("yap-local-stt");
+        std::fs::write(&bundled_worker, b"").unwrap();
+
+        let resolved = resolve_worker_exe_from_current_exe(&fake_exe, true);
+        assert_eq!(resolved, bundled_worker);
+
+        let sibling_worker = macos_dir.join("yap-local-stt");
+        std::fs::write(&sibling_worker, b"").unwrap();
+        let preferred = resolve_worker_exe_from_current_exe(&fake_exe, true);
+        assert_eq!(preferred, sibling_worker);
+
+        let _ = std::fs::remove_dir_all(&base);
     }
 }

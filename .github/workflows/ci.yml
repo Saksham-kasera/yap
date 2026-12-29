@@ -26,6 +26,24 @@ jobs:
       - name: Run workspace tests
         run: cargo test --workspace -- --skip secret_store_round_trip
 
+  rust-macos:
+    name: Rust macOS (fmt, clippy, test, offline worker)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (strict warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --workspace -- --skip secret_store_round_trip
+      - name: Build offline STT helper (sherpa-onnx)
+        run: cargo build --release -p yap-stt-local --bin yap-local-stt --features sherpa-runtime
+
   ui:
     name: Frontend UI (check & offline build)
     runs-on: ubuntu-latest

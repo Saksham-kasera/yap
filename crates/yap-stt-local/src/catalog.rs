@@ -183,15 +183,66 @@ pub fn find_model_spec(id: &str) -> Option<&'static LocalModelSpec> {
     CATALOG.iter().find(|spec| spec.id == trimmed)
 }
 
+/// Pure testable resolver for the default offline models directory across platforms.
+pub fn resolve_default_models_dir(
+    is_windows: bool,
+    is_macos: bool,
+    local_appdata: Option<&std::ffi::OsStr>,
+    appdata: Option<&std::ffi::OsStr>,
+    home: Option<&std::ffi::OsStr>,
+    xdg_data_home: Option<&std::ffi::OsStr>,
+) -> Result<PathBuf, YapError> {
+    fn non_empty(v: Option<&std::ffi::OsStr>) -> Option<&std::ffi::OsStr> {
+        v.filter(|s| !s.is_empty())
+    }
+
+    if is_windows {
+        let base = non_empty(local_appdata)
+            .or_else(|| non_empty(appdata))
+            .ok_or_else(|| {
+                YapError::StorageError("LOCALAPPDATA environment variable is unset".into())
+            })?;
+        return Ok(PathBuf::from(base).join(APP_NAME).join("models"));
+    }
+
+    if is_macos {
+        let home_dir = non_empty(home)
+            .ok_or_else(|| YapError::StorageError("HOME environment variable is unset".into()))?;
+        return Ok(PathBuf::from(home_dir)
+            .join("Library")
+            .join("Application Support")
+            .join(APP_NAME)
+            .join("models"));
+    }
+
+    if let Some(xdg) = non_empty(xdg_data_home) {
+        return Ok(PathBuf::from(xdg).join(APP_NAME).join("models"));
+    }
+    let home_dir = non_empty(home)
+        .ok_or_else(|| YapError::StorageError("HOME environment variable is unset".into()))?;
+    Ok(PathBuf::from(home_dir)
+        .join(".local")
+        .join("share")
+        .join(APP_NAME)
+        .join("models"))
+}
+
 /// Default per-user directory for downloaded offline speech models:
-/// `%LOCALAPPDATA%\Yap\models` (falls back to `%APPDATA%\Yap\models`).
+/// `%LOCALAPPDATA%\Yap\models` (Windows), `~/Library/Application Support/Yap/models` (macOS),
+/// or `$XDG_DATA_HOME/Yap/models` (other Unix).
 pub fn default_models_dir() -> Result<PathBuf, YapError> {
-    let base = std::env::var_os("LOCALAPPDATA")
-        .or_else(|| std::env::var_os("APPDATA"))
-        .ok_or_else(|| {
-            YapError::StorageError("LOCALAPPDATA environment variable is unset".into())
-        })?;
-    Ok(PathBuf::from(base).join(APP_NAME).join("models"))
+    let local_appdata = std::env::var_os("LOCALAPPDATA");
+    let appdata = std::env::var_os("APPDATA");
+    let home = std::env::var_os("HOME");
+    let xdg_data_home = std::env::var_os("XDG_DATA_HOME");
+    resolve_default_models_dir(
+        cfg!(windows),
+        cfg!(target_os = "macos"),
+        local_appdata.as_deref(),
+        appdata.as_deref(),
+        home.as_deref(),
+        xdg_data_home.as_deref(),
+    )
 }
 
 /// Install directory for a specific model ID.
@@ -295,4 +346,65 @@ pub fn list_model_statuses(
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ffi::OsStr;
+
+    #[test]
+    fn resolves_platform_models_dir_correctly() {
+        let mac = resolve_default_models_dir(
+            false,
+            true,
+            None,
+            None,
+            Some(OsStr::new("/Users/ada")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            mac,
+            PathBuf::from("/Users/ada")
+                .join("Library")
+                .join("Application Support")
+                .join(APP_NAME)
+                .join("models")
+        );
+
+        let win = resolve_default_models_dir(
+            true,
+            false,
+            Some(OsStr::new("C:\\Users\\Ada\\AppData\\Local")),
+            None,
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            win,
+            PathBuf::from("C:\\Users\\Ada\\AppData\\Local")
+                .join(APP_NAME)
+                .join("models")
+        );
+
+        let linux = resolve_default_models_dir(
+            false,
+            false,
+            None,
+            None,
+            Some(OsStr::new("/home/ada")),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            linux,
+            PathBuf::from("/home/ada")
+                .join(".local")
+                .join("share")
+                .join(APP_NAME)
+                .join("models")
+        );
+    }
 }

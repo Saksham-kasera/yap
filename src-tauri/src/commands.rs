@@ -11,6 +11,10 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::platform::{
+    check_mac_permissions, open_mac_permission_settings as open_mac_pane, platform_id,
+    secret_store_label, MacPermissionsStatus, PlatformSecretStore,
+};
 use serde::{Deserialize, Deserializer, Serialize};
 use tauri::{AppHandle, State, Wry};
 use yap_audio::list_input_devices;
@@ -29,7 +33,6 @@ use yap_core::shortcut::ShortcutPreset;
 use yap_core::snippets::{SnippetMatchMode, VoiceSnippet};
 use yap_core::traits::{HistoryEntry, HistoryStore, SecretStore, ZeroizingString};
 use yap_stt_cloud::validate_api_key;
-use yap_win::WindowsSecretStore;
 
 use crate::pipeline::AppRuntimeState;
 use crate::windows::{destroy_onboarding_window, open_onboarding_window, open_settings_window};
@@ -76,6 +79,8 @@ pub struct AppStateDto {
     pub version: String,
     pub history_count: usize,
     pub display_name: String,
+    pub platform: String,
+    pub mac_permissions: Option<MacPermissionsStatus>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -142,7 +147,7 @@ pub struct ImportSnippetDto {
 #[must_use]
 pub fn build_app_state_dto(state: &AppRuntimeState) -> AppStateDto {
     let cfg = state.snapshot_config();
-    let has_api_key = WindowsSecretStore::new()
+    let has_api_key = PlatformSecretStore::new()
         .get_secret(GROQ_API_KEY_SECRET_NAME)
         .ok()
         .flatten()
@@ -157,7 +162,7 @@ fn resolve_display_name(configured: Option<&str>) -> String {
     if let Some(name) = configured.map(str::trim).filter(|s| !s.is_empty()) {
         return name.chars().take(48).collect();
     }
-    if let Ok(env_user) = std::env::var("USERNAME") {
+    if let Ok(env_user) = std::env::var("USERNAME").or_else(|_| std::env::var("USER")) {
         let trimmed = env_user.trim();
         if !trimmed.is_empty() {
             let first = trimmed
@@ -229,6 +234,8 @@ pub fn app_state_dto_from_parts(
         version: env!("CARGO_PKG_VERSION").to_owned(),
         history_count,
         display_name,
+        platform: platform_id().to_owned(),
+        mac_permissions: check_mac_permissions(),
     }
 }
 
@@ -616,7 +623,7 @@ pub async fn save_and_test_api_key(
     let base_url = state.snapshot_config().stt_base_url;
     match validate_api_key(trimmed.as_str(), &base_url).await {
         Ok(()) => {
-            let store = WindowsSecretStore::new();
+            let store = PlatformSecretStore::new();
             if let Err(err) = store.set_secret(GROQ_API_KEY_SECRET_NAME, trimmed.as_str()) {
                 return Ok(ApiKeyTestResultDto {
                     ok: false,
@@ -641,7 +648,7 @@ pub async fn save_and_test_api_key(
 pub async fn test_stored_api_key(
     state: State<'_, Arc<AppRuntimeState>>,
 ) -> Result<ApiKeyTestResultDto, String> {
-    let store = WindowsSecretStore::new();
+    let store = PlatformSecretStore::new();
     let stored = match store.get_secret(GROQ_API_KEY_SECRET_NAME) {
         Ok(Some(key)) if !key.trim().is_empty() => key,
         Ok(_) => {
@@ -673,7 +680,7 @@ pub async fn test_stored_api_key(
 
 #[tauri::command]
 pub fn delete_api_key(state: State<'_, Arc<AppRuntimeState>>) -> Result<AppStateDto, String> {
-    WindowsSecretStore::new()
+    PlatformSecretStore::new()
         .delete_secret(GROQ_API_KEY_SECRET_NAME)
         .map_err(|e| e.to_string())?;
     state.clear_post_processor_cache();
@@ -953,11 +960,12 @@ pub fn build_health_report(state: Option<&AppRuntimeState>) -> HealthReport {
         },
     };
 
-    let has_key = WindowsSecretStore::new()
+    let has_key = PlatformSecretStore::new()
         .get_secret(GROQ_API_KEY_SECRET_NAME)
         .ok()
         .flatten()
         .is_some_and(|k| !k.trim().is_empty());
+    let vault_label = secret_store_label();
     let creds_component = ComponentHealth {
         name: "credential_manager".into(),
         status: if has_key {
@@ -966,7 +974,7 @@ pub fn build_health_report(state: Option<&AppRuntimeState>) -> HealthReport {
             ComponentStatus::Degraded
         },
         detail: if has_key {
-            "API key present in Windows Credential Manager".into()
+            format!("API key present in {vault_label}")
         } else {
             "No API key configured yet (cloud mode needs a key)".into()
         },
@@ -1050,6 +1058,16 @@ pub fn get_feature_flags(state: State<'_, Arc<AppRuntimeState>>) -> FeatureFlags
 }
 
 #[tauri::command]
+pub fn get_mac_permissions() -> Option<MacPermissionsStatus> {
+    check_mac_permissions()
+}
+
+#[tauri::command]
+pub fn open_mac_permission_settings(pane: String) -> Result<(), String> {
+    open_mac_pane(&pane)
+}
+
+#[tauri::command]
 pub async fn check_for_updates(
     state: State<'_, Arc<AppRuntimeState>>,
 ) -> Result<UpdateCheckResult, String> {
@@ -1101,11 +1119,14 @@ mod tests {
         assert_eq!(dto.app_name, APP_NAME);
         assert_eq!(dto.config.theme, ThemeMode::System);
         assert!(!dto.config.onboarding_completed);
-        assert_eq!(dto.config.hold_shortcut_display, "Right Ctrl");
-        assert_eq!(
-            dto.config.hold_shortcut_preset.as_deref(),
-            Some("right_ctrl")
-        );
+        let (expected_display, expected_preset) = if cfg!(target_os = "macos") {
+            ("Right Option", Some("right_alt"))
+        } else {
+            ("Right Ctrl", Some("right_ctrl"))
+        };
+        assert_eq!(dto.config.hold_shortcut_display, expected_display);
+        assert_eq!(dto.config.hold_shortcut_preset.as_deref(), expected_preset);
+        assert!(!dto.platform.is_empty());
         assert_eq!(dto.history_count, 12);
         assert!(dto.indian_names_count > 5_000);
 

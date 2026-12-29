@@ -318,30 +318,30 @@ where
 #[must_use]
 pub fn usage_text() -> String {
     format!(
-        "{APP_NAME} — Privacy-first Windows voice dictation daemon\n\n\
+        "{APP_NAME} — Privacy-first voice dictation daemon (Windows & macOS)\n\n\
          Usage:\n  \
-           yap.exe                                        Start tray-only dictation daemon (zero WebView at startup)\n  \
-           yap.exe --open-settings                        Start daemon and open the Settings window\n  \
-           yap.exe --open-onboarding                      Start daemon and open the 3-screen Onboarding wizard\n  \
-           yap.exe --set-api-key                          Read API key from stdin into Windows Credential Manager\n  \
-           yap.exe --check-key                            Validate stored API key via GET /models\n  \
-           yap.exe --set-hotkey <spec>                    Set talk hotkey (e.g. right-alt, right-shift, f5, ctrl+space)\n  \
-           yap.exe --show-hotkey                          Show currently configured talk hotkey\n  \
-           yap.exe --record-hotkey                        Interactively press a key or combo to set your talk hotkey\n  \
-           yap.exe --preview-notch                        Run a 4.6-second live preview of the Apple Dynamic Island overlay\n  \
-           yap.exe --set-stt-model <turbo|v3|model-id>    Switch cloud Whisper model (turbo = fast, v3 = max accuracy)\n  \
-           yap.exe --add-word <term> [--hint <phonetic>]  Add or update a personal dictionary word\n  \
-           yap.exe --list-words                           List configured personal dictionary words\n  \
-           yap.exe --remove-word <term>                   Remove a personal dictionary word\n  \
-           yap.exe --set-app-vibe <exe> <vibe>            Set per-app vibe (raw, clean, casual, formal)\n  \
-           yap.exe --clear-app-vibe <exe>                 Clear a per-app vibe override\n  \
-           yap.exe --add-snippet <trigger> <replacement>  Add or update a voice snippet (add --inline for inline phrase mode)\n  \
-           yap.exe --list-snippets                        List configured snippet triggers (payloads hidden)\n  \
-           yap.exe --remove-snippet <trigger>             Remove a voice snippet by trigger\n  \
-           yap.exe --score-wer <manifest.json>            Compute EN/HI/Hinglish WER from a clip manifest JSON\n  \
-           yap.exe --health                               Print structured health diagnostics JSON (zero secrets)\n  \
-           yap.exe --bench-idle                           Start tray daemon in idle benchmark mode\n  \
-           yap.exe --help                                 Show this help message\n"
+           yap                                            Start tray/menu-bar dictation daemon (zero WebView at startup)\n  \
+           yap --open-settings                            Start daemon and open the Settings window\n  \
+           yap --open-onboarding                          Start daemon and open the 3-screen Onboarding wizard\n  \
+           yap --set-api-key                              Read API key from stdin into OS keychain / Credential Manager\n  \
+           yap --check-key                                Validate stored API key via GET /models\n  \
+           yap --set-hotkey <spec>                        Set talk hotkey (e.g. right-alt, right-option, f5, ctrl+space)\n  \
+           yap --show-hotkey                              Show currently configured talk hotkey\n  \
+           yap --record-hotkey                            Interactively press a key or combo to set your talk hotkey\n  \
+           yap --preview-notch                            Run a 4.6-second live preview of the Apple Dynamic Island overlay\n  \
+           yap --set-stt-model <turbo|v3|model-id>        Switch cloud Whisper model (turbo = fast, v3 = max accuracy)\n  \
+           yap --add-word <term> [--hint <phonetic>]      Add or update a personal dictionary word\n  \
+           yap --list-words                               List configured personal dictionary words\n  \
+           yap --remove-word <term>                       Remove a personal dictionary word\n  \
+           yap --set-app-vibe <exe> <vibe>                Set per-app vibe (raw, clean, casual, formal)\n  \
+           yap --clear-app-vibe <exe>                     Clear a per-app vibe override\n  \
+           yap --add-snippet <trigger> <replacement>      Add or update a voice snippet (add --inline for inline phrase mode)\n  \
+           yap --list-snippets                            List configured snippet triggers (payloads hidden)\n  \
+           yap --remove-snippet <trigger>                 Remove a voice snippet by trigger\n  \
+           yap --score-wer <manifest.json>                Compute EN/HI/Hinglish WER from a clip manifest JSON\n  \
+           yap --health                                   Print structured health diagnostics JSON (zero secrets)\n  \
+           yap --bench-idle                               Start daemon in idle benchmark mode\n  \
+           yap --help                                     Show this help message\n"
     )
 }
 

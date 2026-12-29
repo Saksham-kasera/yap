@@ -5,6 +5,7 @@ members = [
     "crates/yap-audio",
     "crates/yap-stt-cloud",
     "crates/yap-stt-local",
+    "crates/yap-mac",
     "crates/yap-win",
     "crates/yap-storage",
     "src-tauri",
@@ -20,6 +21,7 @@ yap-core = { path = "crates/yap-core" }
 yap-audio = { path = "crates/yap-audio" }
 yap-stt-cloud = { path = "crates/yap-stt-cloud" }
 yap-stt-local = { path = "crates/yap-stt-local" }
+yap-mac = { path = "crates/yap-mac" }
 yap-win = { path = "crates/yap-win" }
 yap-storage = { path = "crates/yap-storage" }
 serde = { version = "1", features = ["derive"] }

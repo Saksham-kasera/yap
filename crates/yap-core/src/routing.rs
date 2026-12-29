@@ -80,8 +80,46 @@ const PREPOSITIONS: &[&str] = &["inside", "into", "in", "on", "to"];
 const GOOGLE_NAMES: &[&str] = &["google", "google search", "google com", "google.com"];
 const LAUNCH_VERBS: &[&str] = &["open", "launch", "start"];
 const BLOCKED_FILE_EXTENSIONS: &[&str] = &[
-    "exe", "bat", "cmd", "ps1", "psm1", "vbs", "vbe", "js", "jse", "wsf", "wsh", "msc", "msi",
-    "msp", "scr", "com", "pif", "reg", "hta", "dll", "cpl", "jar", "lnk", "url",
+    // Windows executables, scripts, installers & shortcuts
+    "exe",
+    "bat",
+    "cmd",
+    "ps1",
+    "psm1",
+    "vbs",
+    "vbe",
+    "js",
+    "jse",
+    "wsf",
+    "wsh",
+    "msc",
+    "msi",
+    "msp",
+    "scr",
+    "com",
+    "pif",
+    "reg",
+    "hta",
+    "dll",
+    "cpl",
+    "jar",
+    "lnk",
+    "url",
+    // macOS bundles, scripts, installers & kernel/library binaries
+    "app",
+    "command",
+    "sh",
+    "zsh",
+    "bash",
+    "pkg",
+    "dmg",
+    "scpt",
+    "applescript",
+    "workflow",
+    "action",
+    "mobileconfig",
+    "kext",
+    "dylib",
 ];
 const GENERIC_NON_APP_TARGETS: &[&str] = &[
     "this",
@@ -148,6 +186,7 @@ const GENERIC_NON_APP_TARGETS: &[&str] = &[
     "write",
 ];
 const TERMINAL_PROCESSES: &[&str] = &[
+    // Windows
     "windowsterminal.exe",
     "wt.exe",
     "pwsh.exe",
@@ -159,6 +198,16 @@ const TERMINAL_PROCESSES: &[&str] = &[
     "mintty.exe",
     "warp.exe",
     "hyper.exe",
+    // macOS
+    "terminal",
+    "iterm2",
+    "iterm",
+    "ghostty",
+    "kitty",
+    "warp",
+    "alacritty",
+    "wezterm-gui",
+    "hyper",
 ];
 
 impl VoiceRouting {
@@ -338,6 +387,8 @@ impl VoiceRouting {
             "pictures" | "picture" | "photos" => Some("Pictures"),
             "music" => Some("Music"),
             "videos" | "video" => Some("Videos"),
+            "movies" | "movie" => Some("Movies"),
+            "applications" => Some("Applications"),
             "home" | "user folder" | "home folder" => Some(""),
             _ => None,
         }
@@ -482,7 +533,7 @@ impl VoiceRouting {
         unquoted.trim().to_owned()
     }
 
-    /// Returns `true` when `process_name` is a known Windows terminal executable
+    /// Returns `true` when `process_name` is a known Windows or macOS terminal executable
     /// (case-insensitive, with or without `.exe`). Terminal destinations receive
     /// spoken commands verbatim (without prose cleanup).
     #[must_use]
@@ -496,10 +547,14 @@ impl VoiceRouting {
             .next()
             .unwrap_or(trimmed)
             .to_ascii_lowercase();
-        let with_exe = if base.ends_with(".exe") {
-            base
+        let without_app = base.strip_suffix(".app").unwrap_or(&base);
+        if TERMINAL_PROCESSES.contains(&without_app) {
+            return true;
+        }
+        let with_exe = if without_app.ends_with(".exe") {
+            without_app.to_owned()
         } else {
-            format!("{base}.exe")
+            format!("{without_app}.exe")
         };
         TERMINAL_PROCESSES.contains(&with_exe.as_str())
     }
@@ -515,30 +570,56 @@ fn alias_processes(key: &str) -> Option<&'static [&'static str]> {
             "cmd.exe",
             "alacritty.exe",
             "wezterm-gui.exe",
+            "terminal",
+            "iterm2",
+            "ghostty",
         ]),
         "windows terminal" | "wt" => Some(&["windowsterminal.exe", "wt.exe"]),
+        "iterm" | "iterm2" => Some(&["iterm2", "iterm"]),
+        "ghostty" => Some(&["ghostty"]),
         "powershell" | "pwsh" => Some(&["pwsh.exe", "powershell.exe", "windowsterminal.exe"]),
         "command prompt" | "cmd" => Some(&["cmd.exe", "windowsterminal.exe"]),
-        "alacritty" => Some(&["alacritty.exe"]),
-        "wezterm" => Some(&["wezterm-gui.exe"]),
-        "browser" => Some(&["chrome.exe", "msedge.exe", "brave.exe", "firefox.exe"]),
-        "chrome" | "google chrome" => Some(&["chrome.exe"]),
-        "edge" | "microsoft edge" => Some(&["msedge.exe"]),
-        "brave" => Some(&["brave.exe"]),
-        "firefox" => Some(&["firefox.exe"]),
-        "vs code" | "vscode" | "visual studio code" | "code" => Some(&["code.exe"]),
-        "cursor" => Some(&["cursor.exe"]),
-        "word" | "microsoft word" => Some(&["winword.exe"]),
-        "whatsapp" | "whats app" => Some(&["whatsapp.exe", "whatsapp.root.exe"]),
-        "discord" => Some(&["discord.exe"]),
-        "slack" => Some(&["slack.exe"]),
-        "notepad" | "notes" => Some(&["notepad.exe"]),
-        "outlook" | "mail" => Some(&["outlook.exe", "olk.exe"]),
-        "calculator" | "calc" => Some(&["calc.exe", "calculatorapp.exe"]),
-        "spotify" => Some(&["spotify.exe", "spotify:"]),
+        "alacritty" => Some(&["alacritty.exe", "alacritty"]),
+        "wezterm" => Some(&["wezterm-gui.exe", "wezterm-gui"]),
+        "browser" => Some(&[
+            "chrome.exe",
+            "msedge.exe",
+            "brave.exe",
+            "firefox.exe",
+            "safari",
+            "arc",
+        ]),
+        "safari" => Some(&["safari"]),
+        "arc" => Some(&["arc"]),
+        "chrome" | "google chrome" => Some(&["chrome.exe", "google chrome"]),
+        "edge" | "microsoft edge" => Some(&["msedge.exe", "microsoft edge"]),
+        "brave" => Some(&["brave.exe", "brave browser"]),
+        "firefox" => Some(&["firefox.exe", "firefox"]),
+        "vs code" | "vscode" | "visual studio code" | "code" => {
+            Some(&["code.exe", "visual studio code", "code", "electron"])
+        }
+        "cursor" => Some(&["cursor.exe", "cursor"]),
+        "xcode" => Some(&["xcode"]),
+        "word" | "microsoft word" => Some(&["winword.exe", "microsoft word"]),
+        "whatsapp" | "whats app" => Some(&["whatsapp.exe", "whatsapp.root.exe", "whatsapp"]),
+        "discord" => Some(&["discord.exe", "discord"]),
+        "slack" => Some(&["slack.exe", "slack"]),
+        "notepad" | "notes" => Some(&["notepad.exe", "notes"]),
+        "textedit" => Some(&["textedit"]),
+        "preview" => Some(&["preview"]),
+        "messages" | "imessage" => Some(&["messages"]),
+        "outlook" | "mail" => Some(&["outlook.exe", "olk.exe", "mail"]),
+        "calculator" | "calc" => Some(&["calc.exe", "calculatorapp.exe", "calculator"]),
+        "spotify" => Some(&["spotify.exe", "spotify:", "spotify"]),
         "paint" | "ms paint" | "mspaint" => Some(&["mspaint.exe"]),
-        "settings" | "windows settings" => Some(&["systemsettings.exe", "ms-settings:"]),
-        "explorer" | "file explorer" | "files" => Some(&["explorer.exe"]),
+        "settings" | "windows settings" | "system settings" | "system preferences" => Some(&[
+            "systemsettings.exe",
+            "ms-settings:",
+            "system settings",
+            "system preferences",
+        ]),
+        "explorer" | "file explorer" | "files" | "finder" => Some(&["explorer.exe", "finder"]),
+        "activity monitor" => Some(&["activity monitor"]),
         "snipping tool" => Some(&["snippingtool.exe"]),
         "task manager" => Some(&["taskmgr.exe"]),
         "excel" | "microsoft excel" => Some(&["excel.exe"]),
@@ -579,17 +660,31 @@ fn alias_display_names(key: &str) -> Option<&'static [&'static str]> {
             "windows terminal",
             "powershell",
             "command prompt",
+            "iterm2",
+            "ghostty",
         ]),
+        "iterm" | "iterm2" => Some(&["iterm2", "iterm"]),
+        "ghostty" => Some(&["ghostty"]),
+        "safari" => Some(&["safari"]),
+        "arc" => Some(&["arc"]),
+        "xcode" => Some(&["xcode"]),
+        "finder" => Some(&["finder"]),
+        "messages" | "imessage" => Some(&["messages"]),
+        "textedit" => Some(&["textedit"]),
+        "preview" => Some(&["preview"]),
+        "activity monitor" => Some(&["activity monitor"]),
         "powershell" | "pwsh" => Some(&["powershell", "windows powershell", "terminal"]),
         "cmd" | "command prompt" => Some(&["command prompt"]),
         "whatsapp" | "whats app" => Some(&["whatsapp"]),
         "discord" => Some(&["discord"]),
         "spotify" => Some(&["spotify"]),
-        "notepad" | "notes" => Some(&["notepad"]),
+        "notepad" | "notes" => Some(&["notepad", "notes"]),
         "calculator" | "calc" => Some(&["calculator"]),
-        "settings" | "windows settings" => Some(&["settings"]),
+        "settings" | "windows settings" | "system settings" | "system preferences" => {
+            Some(&["settings", "system settings", "system preferences"])
+        }
         "paint" | "ms paint" | "mspaint" => Some(&["paint"]),
-        "explorer" | "file explorer" | "files" => Some(&["file explorer"]),
+        "explorer" | "file explorer" | "files" => Some(&["file explorer", "finder"]),
         "snipping tool" => Some(&["snipping tool"]),
         "task manager" => Some(&["task manager"]),
         "brave" => Some(&["brave"]),
@@ -1502,11 +1597,81 @@ mod tests {
         );
         assert_eq!(
             VoiceRouting::alias_processes_for_app_name("Visual Studio Code"),
-            &["code.exe"]
+            &["code.exe", "visual studio code", "code", "electron"]
         );
         assert_eq!(
             VoiceRouting::alias_processes_for_app_name("Google Chrome"),
-            &["chrome.exe"]
+            &["chrome.exe", "google chrome"]
         );
+    }
+
+    #[test]
+    fn macos_terminals_apps_and_blocked_extensions_are_supported() {
+        for proc in [
+            "Terminal",
+            "Terminal.app",
+            "iTerm2",
+            "Ghostty",
+            "kitty",
+            "Warp",
+            "wezterm-gui",
+        ] {
+            assert!(
+                VoiceRouting::is_terminal(proc),
+                "expected `{proc}` to be recognized as a terminal"
+            );
+        }
+        assert!(!VoiceRouting::is_terminal("Safari"));
+
+        let mac_running = vec![
+            app("Safari", "Safari", 101),
+            app("Notes", "Notes", 102),
+            app("Finder", "Finder", 103),
+            app("iTerm2", "iTerm2", 104),
+            app("Visual Studio Code", "Electron", 105),
+        ];
+        assert_eq!(
+            VoiceRouting::route("Type in Safari, rust lang", &mac_running)
+                .map(|r| (r.destination, r.text)),
+            Some((
+                VoiceRouteDestination::App(mac_running[0].clone()),
+                "rust lang".into()
+            ))
+        );
+        assert_eq!(
+            VoiceRouting::route("Write in Notes, buy milk", &mac_running)
+                .map(|r| (r.destination, r.text)),
+            Some((
+                VoiceRouteDestination::App(mac_running[1].clone()),
+                "buy milk".into()
+            ))
+        );
+        assert_eq!(
+            VoiceRouting::route("Type in iTerm2, ls -la", &mac_running)
+                .map(|r| (r.destination, r.text)),
+            Some((
+                VoiceRouteDestination::App(mac_running[3].clone()),
+                "ls -la".into()
+            ))
+        );
+        assert_eq!(
+            VoiceRouting::route("Type in VS Code, cargo test", &mac_running)
+                .map(|r| (r.destination, r.text)),
+            Some((
+                VoiceRouteDestination::App(mac_running[4].clone()),
+                "cargo test".into()
+            ))
+        );
+        assert_eq!(VoiceRouting::known_folder_key("movies"), Some("Movies"));
+        assert_eq!(
+            VoiceRouting::known_folder_key("applications"),
+            Some("Applications")
+        );
+        for ext in ["app", "command", "sh", "zsh", "pkg", "dmg", "scpt", "dylib"] {
+            assert!(
+                VoiceRouting::is_blocked_file_extension(ext),
+                "expected `.{ext}` to be blocked"
+            );
+        }
     }
 }

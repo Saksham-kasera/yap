@@ -6,6 +6,7 @@
 mod cli;
 mod commands;
 mod pipeline;
+mod platform;
 mod tray;
 mod windows;
 
@@ -16,6 +17,10 @@ use std::sync::mpsc::RecvTimeoutError;
 use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
+use crate::platform::{
+    enable_per_monitor_dpi_awareness, is_current_process_elevated, secret_store_label,
+    KeyboardHook, NotchOverlay, PlatformSecretStore,
+};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Manager, RunEvent};
 use yap_core::config::{DictionaryEntry, VibePreset};
@@ -26,12 +31,10 @@ use yap_core::snippets::{normalize_snippet_trigger, SnippetMatchMode, VoiceSnipp
 use yap_core::traits::{SecretStore, ZeroizingString};
 use yap_storage::{SettingsStore, SqliteHistoryStore};
 use yap_stt_cloud::build_http_client;
-use yap_win::{enable_per_monitor_dpi_awareness, KeyboardHook, NotchOverlay, WindowsSecretStore};
 
 use crate::cli::{parse_args, usage_text, CliMode};
 use crate::pipeline::{
-    check_stored_api_key, is_current_process_elevated, AppRuntimeState, DictationEngine,
-    HotkeyRecordStep, HotkeyRecorder,
+    check_stored_api_key, AppRuntimeState, DictationEngine, HotkeyRecordStep, HotkeyRecorder,
 };
 use crate::tray::{
     build_tray_icon, build_tray_menu, hotkey_preset_from_menu_id, language_from_menu_id,
@@ -109,14 +112,15 @@ fn run_set_api_key() -> ExitCode {
         return ExitCode::FAILURE;
     }
 
-    let store = WindowsSecretStore::new();
+    let store = PlatformSecretStore::new();
+    let store_label = secret_store_label();
     match store.set_secret(GROQ_API_KEY_SECRET_NAME, key.as_str()) {
         Ok(()) => {
-            println!("Saved {APP_NAME} API key securely to Windows Credential Manager.");
+            println!("Saved {APP_NAME} API key securely to {store_label}.");
             ExitCode::SUCCESS
         }
         Err(err) => {
-            eprintln!("Failed to save API key to Windows Credential Manager: {err}");
+            eprintln!("Failed to save API key to {store_label}: {err}");
             ExitCode::FAILURE
         }
     }
@@ -832,8 +836,13 @@ fn run_tray_daemon(bench_idle: bool, open_settings: bool, open_onboarding: bool)
             commands::get_health_status,
             commands::get_feature_flags,
             commands::check_for_updates,
+            commands::get_mac_permissions,
+            commands::open_mac_permission_settings,
         ])
         .setup(move |app| {
+            #[cfg(target_os = "macos")]
+            let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+
             let app_handle = app.handle();
             let (menu, handles) = build_tray_menu(app_handle, &config, false)?;
             let tray_handles = Arc::new(handles);
@@ -934,7 +943,7 @@ fn run_tray_daemon(bench_idle: bool, open_settings: bool, open_onboarding: bool)
             // Strictly zero WebView2 windows during `--bench-idle` or normal post-onboarding startup!
             if !bench_idle {
                 let needs_first_run_onboarding = !onboarding_completed
-                    && WindowsSecretStore::new()
+                    && PlatformSecretStore::new()
                         .get_secret(GROQ_API_KEY_SECRET_NAME)
                         .ok()
                         .flatten()

@@ -1,6 +1,6 @@
 # Yap
 
-A fast, lightweight, privacy-first **Windows voice dictation app** built with **Rust**, **Tauri v2**, **Svelte 5**, and an optional **Cloudflare Workers** security backend.
+A fast, lightweight, privacy-first **cross-platform (Windows & macOS) voice dictation app** built with **Rust**, **Tauri v2**, **Svelte 5**, and an optional **Cloudflare Workers** security backend.
 
 Hold a key, speak in English, Hindi, or Hinglish in any app, release — and clean, punctuated text appears at your cursor.
 
@@ -50,6 +50,19 @@ Hold a key, speak in English, Hindi, or Hinglish in any app, release — and cle
    ```powershell
    .\target\release\yap.exe --health
    ```
+
+## macOS Support (macOS 13+ Apple Silicon)
+
+Yap includes a native macOS crate (`crates/yap-mac`) using `CGEventTap`, `AXUIElement`, **macOS Keychain**, `NSPasteboard`, `NSWorkspace`, and a non-activating `NSPanel` Dynamic Island overlay (rendered with `tiny-skia` + `CoreText` SF Pro — zero `WKWebView` at idle).
+
+- **Default talk key on macOS:** `Right Option` (changeable to `Right Control`, `Right Shift`, `F5`, `Ctrl+Space`, or custom keys).
+- **Menu-bar-only daemon:** Launches as an accessory app (`LSUIElement`), so no Dock icon appears when Settings is closed.
+- **Required macOS permissions:** Grant **Microphone**, **Accessibility** (for `Cmd+V` insertion & Edit Mode), and **Input Monitoring** (for global hotkeys) in **System Settings → Privacy & Security**. Yap's onboarding wizard and `Talk` tab include one-click links.
+- **Installer & CI builds:** Native `.dmg` packages and `macos-latest` test runs are built automatically via `.github/workflows/ci.yml` and `.github/workflows/release.yml`. On a Mac, run:
+  ```bash
+  npm --prefix ui install && npm --prefix ui run build
+  cargo test --workspace
+  ```
 
 ## Cloudflare Workers Backend (`backend/`)
 

@@ -6,9 +6,12 @@
     deleteLocalModel,
     downloadLocalModel,
     getLocalWorkerStatus,
+    getMacPermissions,
     listLocalModels,
     listMicrophones,
     onYapEvent,
+    openMacPermissionSettings,
+    presetDisplayLabel,
     previewNotch,
     setEngineMode,
     setHotkeyPreset,
@@ -22,6 +25,7 @@
     type LanguageMode,
     type LocalModelStatusDto,
     type LocalWorkerStatusDto,
+    type MacPermissionsDto,
     type MicLevelEvent,
     type MicrophoneDto,
     type ModelDownloadProgressEvent,
@@ -83,13 +87,28 @@
     { id: 'whisper-large-v3', label: 'Whisper v3 · More accurate', short: 'Whisper v3 · More accurate' }
   ];
 
-  const PRESET_LIST: { id: HotkeyPreset; label: string }[] = [
-    { id: 'right_ctrl', label: 'Right Ctrl' },
-    { id: 'right_alt', label: 'Right Alt' },
-    { id: 'right_shift', label: 'Right Shift' },
-    { id: 'f5', label: 'F5' },
-    { id: 'ctrl_space', label: 'Ctrl + Space' }
-  ];
+  let isMac = $derived(appState.platform === 'macos');
+  let macPerms = $state<MacPermissionsDto | null>(null);
+
+  $effect(() => {
+    macPerms = appState.mac_permissions ?? null;
+  });
+
+  async function refreshMacPerms(): Promise<void> {
+    try {
+      macPerms = await getMacPermissions();
+    } catch {
+      // ignore outside macOS
+    }
+  }
+
+  let PRESET_LIST = $derived<{ id: HotkeyPreset; label: string }[]>([
+    { id: 'right_ctrl', label: presetDisplayLabel('right_ctrl', appState.platform) },
+    { id: 'right_alt', label: presetDisplayLabel('right_alt', appState.platform) },
+    { id: 'right_shift', label: presetDisplayLabel('right_shift', appState.platform) },
+    { id: 'f5', label: presetDisplayLabel('f5', appState.platform) },
+    { id: 'ctrl_space', label: presetDisplayLabel('ctrl_space', appState.platform) }
+  ]);
 
   let activeMicLabel = $derived(appState.config.selected_microphone ?? 'System Default');
   let activeLangLabel = $derived(
@@ -636,6 +655,38 @@
         </div>
       </OriginPopover>
     </div>
+
+    <!-- macOS permissions (hidden on Windows) -->
+    {#if isMac}
+      <div class="hairline-row hairline-row-stack">
+        <div class="row-meta">
+          <span class="row-title">macOS Permissions</span>
+          <p class="row-desc">
+            Accessibility: {macPerms?.accessibility ? 'Allowed' : 'Required to paste'} ·
+            Input Monitoring: {macPerms?.input_monitoring ? 'Allowed' : 'Required for talk key'}
+          </p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+          <button
+            type="button"
+            class="yap-btn-soft"
+            onclick={() => void openMacPermissionSettings('accessibility')}
+          >
+            Accessibility Settings
+          </button>
+          <button
+            type="button"
+            class="yap-btn-soft"
+            onclick={() => void openMacPermissionSettings('input_monitoring')}
+          >
+            Input Monitoring Settings
+          </button>
+          <button type="button" class="yap-btn yap-btn-ghost" onclick={refreshMacPerms}>
+            Refresh
+          </button>
+        </div>
+      </div>
+    {/if}
 
     <!-- Offline models -->
     <div class="hairline-row hairline-row-stack">
