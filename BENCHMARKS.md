@@ -228,3 +228,27 @@
 **Notes:**
 - All **231/231** Rust workspace tests passed (`yap-app`: 21, `yap-audio`: 23, `yap-core`: 90, `yap-storage`: 9, `yap-stt-cloud`: 34, `yap-stt-local`: 7, `yap-win`: 47 incl. Windows Credential Manager outside sandbox), `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets --offline -- -D warnings`, and `npm.cmd --prefix ui run check` / `build` were verified clean before the release link; `git -C reference status --porcelain` is empty.
 - Benchmark script exited with code `0` (`RESULT: ALL ENFORCED HARD TARGETS PASSED`).
+
+---
+
+### 2026-12-29 — Phase 7 Packaged Per-User NSIS Installer (`Yap_0.1.0_x64-setup.exe`, Self-Contained with Offline STT Helper)
+
+- **Timestamp (UTC):** `2026-12-29 18:11 UTC`
+- **Commit / Working Tree:** `a398f74` + `src-tauri/tauri.release.conf.json` (bundles `yap-local-stt.exe` + 4 ONNX/sherpa DLLs via LZMA per-user NSIS installer) + `.github/workflows/release.yml`; `reference/` untouched
+- **OS & Hardware:** Microsoft Windows 11 Home Single Language (Build 26300), 14 logical CPU cores (`x86_64-pc-windows-msvc`, `tauri 2.13.1`, NSIS `3.13`)
+- **Build Command:** `npx.cmd -y @tauri-apps/cli@2 build --bundles nsis --config src-tauri/tauri.release.conf.json`
+- **Benchmark Command:** `powershell -ExecutionPolicy Bypass -File scripts\bench.ps1 -Idle -IdleSeconds 10 -SettleSeconds 2 -Unload -BinarySize -Installer`
+
+| Metric | Measured Result | Hard Target | Verdict |
+|---|---|---|---|
+| **NSIS Installer (`Yap_0.1.0_x64-setup.exe`, LZMA)** | **8.927 MB** (`9,360,533 bytes`, SHA-256 `ebe6f6990ec7c4ed47691288d6962d915c6653a27384575e866468df00910aa6`) | `< 40.0 MB` installer | **PASS** |
+| **Release `target\release\yap.exe`** | **7.675 MB** (`8,047,616 bytes`) | `< 40.0 MB` installer | **PASS** |
+| **Idle RAM (Avg / Peak / Min, 10 s)** | **4.531 MB** / **4.531 MB** / **4.531 MB** | `< 30.0 MB` | **PASS** |
+| **Idle WebView2 Child Processes** | **0** | `0` when Settings closed | **PASS** |
+| **Idle CPU (10 s Average)** | **0.0000%** (`0.0000 s` CPU delta / 14 cores) | `< 0.5%` (~0%) | **PASS** |
+| **Local Worker Auto-Unload (`-Unload`, 3 s timer)** | `spawned=True`, `auto_exit=True`, `code=0`, `3,089 ms`, `stray_workers=0`, **`post_unload_ram=4.527 MB`** | `< 30.0 MB` post-unload | **PASS** |
+
+**Notes:**
+- Verified inside `target\release\nsis\x64\installer.nsi`: `yap.exe`, `yap-local-stt.exe`, `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `sherpa-onnx-c-api.dll`, and `sherpa-onnx-cxx-api.dll` are all packaged and cleanly deleted on uninstall (`installMode: "currentUser"`, zero UAC/Admin prompt).
+- `yap.exe --health` exited `0` with all 5 subsystems (`microphone`, `credential_manager`, `history_db`, `local_stt`, `cloud_endpoint`) reporting `"ok"` and zero secrets leaked.
+- Benchmark script exited with code `0` (`RESULT: ALL ENFORCED HARD TARGETS PASSED`).

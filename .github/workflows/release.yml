@@ -23,10 +23,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build Svelte 5 UI
         run: npm ci --prefix ui && npm run build --prefix ui
+      - name: Build offline STT helper (sherpa-onnx)
+        run: cargo build --release -p yap-stt-local --bin yap-local-stt --features sherpa-runtime
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
       - name: Build NSIS per-user installer
-        run: cargo tauri build --bundles nsis
+        run: cargo tauri build --bundles nsis --config src-tauri/tauri.release.conf.json
       - name: Enforce < 40 MB installer hard target
         shell: pwsh
         run: powershell -ExecutionPolicy Bypass -File scripts/bench.ps1 -Installer
