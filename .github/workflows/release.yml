@@ -13,7 +13,9 @@ jobs:
     name: Build Windows NSIS Installer (< 40 MB)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -59,7 +61,9 @@ jobs:
     name: Build macOS DMG Installer (< 40 MB)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
