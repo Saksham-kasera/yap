@@ -4,9 +4,6 @@ A fast, lightweight, privacy-first **cross-platform (Windows & macOS) voice dict
 
 Hold a key, speak in English, Hindi, or Hinglish in any app, release — and clean, punctuated text appears at your cursor.
 
-> [!NOTE]
-> Yap is a clean-room Windows reimagining inspired by [Notype](https://github.com/nishant-Tiwari24/notype) by Nishant Tiwari and Zach Latta. Their MIT copyright notices are preserved verbatim in `LICENSE`.
-
 ## Highlights
 
 - **Tiny footprint:** **4.52 MB** idle private working set, **0.0000%** idle CPU, **0** WebView2 processes when Settings is closed.
@@ -82,21 +79,6 @@ wrangler secret put API_KEY_PEPPER
 npm run migrate:remote
 npm run deploy
 ```
-
-### Key Endpoints
-
-| Endpoint | Auth | Purpose |
-|---|---|---|
-| `GET /health`, `GET /healthz` | Public | Liveness probe |
-| `GET /ready` | Public | Readiness probe (D1 + secret presence, zero values) |
-| `GET /auth/google/start` / `callback` | Public | Google OAuth2 sign-in (PKCE + RS256 verification) |
-| `GET /auth/me`, `DELETE /auth/me` | Session / Key | Profile & GDPR account erasure |
-| `GET/POST /v1/keys`, `DELETE /v1/keys/:id` | `member+` | Per-user API key management (IDOR-safe) |
-| `GET /v1/flags` | Public / Auth | Role & rollout evaluated feature flags |
-| `PUT /v1/admin/flags/:key` | `admin` | Update feature flag / kill-switch |
-| `GET /v1/admin/users`, `PATCH /v1/admin/users/:id/role` | `admin` | Manage RBAC roles (last-admin protected) |
-| `GET /v1/admin/audit` | `admin` | Metadata-only audit log |
-| `POST /v1/audio/transcriptions`, `POST /v1/chat/completions` | `yap_live_` Key (`member+`) | Streaming proxy with server-side `GROQ_API_KEY` |
 
 ## Security
 
